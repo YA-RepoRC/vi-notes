@@ -2565,8 +2565,8 @@ async function savePdf(opts) {
 }
 
 /* Report package: one folder named like 2026-11-04-Subject-VI-RAM-1500-Houston-TX-RC holding the PDF and
-   photos/P###.jpg (full resolution). Each photo in the PDF is labelled with its file name and links to that
-   file by relative path, so the links hold as long as the folder is kept together. The name is built from
+   photos/P###.jpg (full resolution). Each photo in the PDF is labelled with its photo number only (no file
+   names or links since 11/30); P### in photos/ and photo-log.csv carry the same number. The name is built from
    the Case section and can be edited before saving. The large-photo appendix follows the report option.
    photo-log.csv in the folder lists every photo with its section, item, caption and recorded time. */
 async function savePackage(opts) {
@@ -2574,7 +2574,7 @@ async function savePackage(opts) {
   const st = photoNumState(); const fix = S.photos.length && (st.gaps || st.ooo);
   const ans = await askName(pkgName(i), 'Save package', 'Folder name — built from the date, Subject box, vehicle, city / state and engineers. Edit it here if it is not right.', fix ? `Renumber photos 1–${st.n} in report order first (the numbers ${renumNote(st)})` : '');
   const base = fix ? ans.name : ans;
-  const o = { ...opts, blank: false, fileLinks: true };
+  const o = { ...opts, blank: false, fileLinks: false }; /* 11/30: package PDF shows photo numbers only, no file names or links */
   const btn = $('#btnPkg'); const say = m => { if (btn) btn.textContent = m; };
   let root = null; // folder picker first: it must run straight after the tap, and renumbering a large set takes a while
   if (window.showDirectoryPicker) { try { root = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { if (e.name === 'AbortError') return; root = null; } }
@@ -2591,7 +2591,7 @@ async function savePackage(opts) {
       const put = async (d, n, data) => { const fh = await d.getFileHandle(n, { create: true }); const w = await fh.createWritable(); await w.write(data); await w.close(); };
       await put(dir, base + '.pdf', blob); await put(dir, 'photo-log.csv', photoLogCsv(photos));
       for (let k2 = 0; k2 < photos.length; k2++) { say(`Photo ${k2 + 1} of ${photos.length}`); await put(pdir, PHOTO_FILE(photos[k2]).split('/').pop(), photoBuf(photos[k2])); }
-      toast('Saved folder ' + name); modal(`<h3>Package saved <button class="btn sm" data-close>Done</button></h3><div class="hint">Folder <b>${esc(name)}</b> in ${esc(root.name)}: ${esc(base)}.pdf, photo-log.csv and photos/ (${photos.length} files). Keep the PDF and the photos folder together so the photo links keep working.</div>`);
+      toast('Saved folder ' + name); modal(`<h3>Package saved <button class="btn sm" data-close>Done</button></h3><div class="hint">Folder <b>${esc(name)}</b> in ${esc(root.name)}: ${esc(base)}.pdf, photo-log.csv and photos/ (${photos.length} files). Photo N in the PDF is P00N in photos/.</div>`);
     } else {
       const total = photos.reduce((a, p) => a + photoBuf(p).byteLength, 0);
       if (total > 400 * 1048576 && !confirm('This package is about ' + fmtMB(total) + ' and has to be built in memory as one zip on this device. It may fail on an iPad — a desktop browser (Edge/Chrome) saves straight to a folder instead. Try anyway?')) return;
