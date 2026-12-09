@@ -28,6 +28,7 @@ h1,h2,h3{margin:0;line-height:1.2}
 #top{position:sticky;top:0;z-index:20;background:var(--brand);color:#fff;display:flex;align-items:center;gap:8px;padding:env(safe-area-inset-top) 12px 0 12px;min-height:calc(56px + env(safe-area-inset-top))}
 #top .ttl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:17px}
 #top .sub{font-size:12px;opacity:.8;font-weight:400}
+#bld{font-size:11px;opacity:.75;white-space:nowrap;margin-right:8px}
 .tb{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:8px;height:38px;padding:0 12px;font-weight:600;font-size:14px;white-space:nowrap}
 .tb:active{background:rgba(255,255,255,.3)}
 .tb.icon{width:38px;padding:0;font-size:20px}
@@ -132,6 +133,11 @@ table.tbl .del{width:36px;height:40px;border:0;background:none;color:var(--muted
 .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .thumbs img{width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line2)}
 .thumbs .th{position:relative}
+.thumbs .th.nm{width:92px}
+.thumbs .th.nm img{width:92px;height:69px}
+.thumbs .th.nm span{display:block;font-size:11px;line-height:1.2;color:var(--ink,#111);word-break:break-word;margin-top:2px;max-width:92px}
+.thumbs .th.ref img{opacity:.5;border-style:dashed}
+#main .drop{outline:3px dashed var(--accent);outline-offset:2px;background:#e0f2f4}
 .thumbs .th b{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:1px 5px;border-radius:5px}
 
 /* modal */
@@ -190,19 +196,6 @@ table.tbl .del{width:36px;height:40px;border:0;background:none;color:var(--muted
 .rp .ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border:1px solid #9ca3af;display:block}
 .rp .ph b{color:var(--brand)}
 .rp .log td:first-child{white-space:nowrap;font-weight:700;color:var(--brand)}
-.rp .appx{display:grid;gap:14px 16px;margin-top:8px}
-.rp .appx.per1{grid-template-columns:1fr}
-.rp .appx.per2{grid-template-columns:1fr}
-.rp .appx.per4{grid-template-columns:1fr 1fr}
-.rp .appx.per6{grid-template-columns:1fr 1fr}
-.rp .ap{break-inside:avoid;page-break-inside:avoid}
-.rp .ap img{width:100%;object-fit:contain;border:1px solid #9ca3af;display:block;background:#f3f4f6}
-.rp .appx.per1 .ap img{height:7.6in}
-.rp .appx.per2 .ap img{height:4.1in}
-.rp .appx.per4 .ap img{height:2.55in}
-.rp .appx.per6 .ap img{height:2.15in}
-.rp .ap .cap{font:9pt/1.3 Helvetica,Arial,sans-serif;margin-top:4px}
-.rp .ap .cap b{color:var(--brand)}
 .rp .foot{margin-top:30px;font-size:8.5pt;color:#6b7280;font-family:Helvetica,Arial,sans-serif;border-top:1px solid #d1d5db;padding-top:6px}
 .rp .sig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:30px}
 .rp .sig div{border-top:1px solid #000;padding-top:4px;font-size:9pt;font-family:Helvetica,Arial,sans-serif}
@@ -223,6 +216,7 @@ table.tbl .del{width:36px;height:40px;border:0;background:none;color:var(--muted
 <div id="top">
   <button class="tb icon" id="btnBack" title="Back">‹</button>
   <div class="ttl"><div id="ttl">VI Notes</div><div class="sub" id="sub"></div></div>
+  <div id="bld" title="App build running in this window"></div>
   <div id="topActs" class="row"></div>
 </div>
 <div id="app">
@@ -1683,7 +1677,7 @@ async function hydratePhotos(list) {
       let ob = p.orig ? await blobToBuf(p.orig) : null; if (!ob) ob = rb;
       p.repBuf = rb; p.origBuf = ob; p.origType = p.type || 'image/jpeg'; delete p.rep; delete p.orig; delete p.type; dirty = true;
     }
-    p.rep = new Blob([p.repBuf], { type: 'image/jpeg' }); p.orig = new Blob([p.origBuf], { type: p.origType || 'image/jpeg' });
+    p.rep = new Blob([p.repBuf], { type: 'image/jpeg' }); p.orig = new Blob([p.origBuf || p.repBuf], { type: p.origType || 'image/jpeg' });
     if (dirty) { try { await DB.put('photos', toRecord(p)); } catch (e) { } }
     out.push(p);
   }
@@ -1741,6 +1735,8 @@ function headingFor(sec, f) { // id of nearest preceding heading (for N/A groupi
 }
 /* Company branding on the report. logo = YAGroupLogo.png (in this folder) as a data URL; to change it, replace
    the base64 below. footer is the left-hand footer text on every PDF page. */
+const BUILD = 'v24 · 2026-12-09'; /* shown in the top bar; keep in step with the cache name in sw.js */
+document.getElementById('bld').textContent = BUILD;
 const BRAND = { footer: 'YA Group', logo: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKgAAADjCAYAAAAR1F8bAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAIdUAACHVAQSctJ0AABf3SURBVHhe7Z17jCRHfccP7ozx6/Zud7q693y2cWLFDpiEhzHESQCHgEhEUF62CApIiUyCIqFEiQJKItgEoSiRORvj093tdPXM3p7vMTNdNbt35/UryUaWEVgxhATlRbDBxnYAmacd/CD2RjW7vZ779mOqZqZqemZ/H+n7z2796verX1f/pqenunrbNoIgCIIYJS+xLILog2Zz+24uf6ZSbVxvU9v2N89H1wRRyHRV7PVr7TUXQt8EUUyzub0zeSJpXRUeP4XuCaIQj8vHcSLZEvomiJ7gJLIlFonn0DdBFLO4eB5OJFtC1wTRE39hOTWRbIhF4hn0TRCFXHbLytk4kWwJfRNET/yFk6mJZEVc/Ah9E0Qhe/c1zklNJEua4a0Pon+CKCQ47Kh60sc7Ycol9frLcRLZUiWKv4P+CaIQr9q4HyeSLaFvguiJq581/Ug+ib4JopAZvnRBxkQavmhRCNEPweLp9GSyIvED9E0QhUwfWdmZnkh2hL4JoifBETfVk3HxNPomiEKm6u1dOJFsyePx+9A/QRQSHLk9NZGsiL4cEaZ4+5vnpyaSJVV4/E30TxCFeGHrH3AiWRFVzz6Zm9ux57CcsSF0VUb8+lJ6MlkQ4+IJ9E30YHb+ZIVFS78W3LayZkOqf/RZJlR8OJGsiKpnf3QmksWb06p/VaHRb1lQ8WHMNsS4+Bb6Jnoxt7oDE2lD04eO/zq6LgP+omAYqxVR9eyPGb50eSqZFqRugKPvMuCqevpcfh99E5q4WrkzVW1cir5Hibe/GWCMtjQTnvwV9E9o4kduNiUIjq6Uqooyi9fdZ4g+3gfH1W2WGb60B32PApc35lkYP4L+CUN8Lh/FxNpQcPSOUlQTj8eHMDYrqi+VYrwTgasqqnaJQ9+ucfVAHIvk19E30SeMi0cwwTY06iq6p9a+CGOyIqqew8dVFZ2db16Mvl0RHLszFY8NsUg+jL6JAWGR/Bom2obUJEHfLgh4fAnGYkX0zd0erqqoX2+/An3bxln15OLb6LsIlYvphcaF+HciAxaJhzDhNuS6ik7V26/AGGxpV1W+C/0XoXLhcUEbOOjiqoqyKP4x9G0Ltngq5d+KDL8cqRx07GrtNfXYCf6fyIDxyaqi/uJdzjahZVz8F/ovovuyw6vGEf6fyMFVFfXCxmXoe9h4Yesv0a8V1ZeNTjh13dltHyyeMrLf0viR+EbqANiQWi9qGWcPxHH5ZfRdhBeJL2Mf09UTb8J2RAYzNfELrlY62fxGXzksfyLlz4YWzKqnIutTytVlz0TAuPwhJtCGmMVvsMHxu1L+bIhF4j/RdxFedOKnsY9Ee/jS5dieyGCmKm/C5FlRbWlt93xzCv0Pymz95BUpXzZk+M1dUXTiqP9heyIHVx/zXhjfjL4HpWgSDFMsEo+h7yKCqPFK7AOl2qAdkUGFi/sweTbUeSxkiA/XzdRjN9Wzc2O+9fPovwidE4eqqAGu3hXkcXkd+u4XfyH9BcSKDL8c+VxcmeojT1xcifZEBj4X/5pKngUFx4a0FK+++nJXlyYqN+i+iOD43ek+cqTaoj2Rg6t3Bk2H8mr0bYpXa/8B9mtFCyeNJtDmz5oGYmHrp7AfIgOfyy9i8mxodgjXXmpRNPZrRVx+EX0XwSLxlVQfPTR7gqqoNq6qqFdvvwZ966JssT8rMqyeCvVTaKofDQ2Sjy0F4/LzmDwbGqRqKFvsz4ZULtB3EdNh42rsQ1eD5GPL4eqBs9mw/Xr03Qtlg/1YkeGiEMWgJ06lJl6HfRIZsEj+EybPhvqpGoNOAl2pRd3ou4iAt67CPkwVHKXf6LVxVUWDmngD+s7DqzbdXHt27jQ0jO40DOvE8ap0LaoFi4STVwWaVFEvEs+jvQ2pkxN9F+GHsu9rT5THxQvYP5GDqyrKqqL3+si5uZc6uzEfyc+i+yKGVT07qrXXvEPHfxx9EBmwSH4hlUAL0qmiftS6Hu1sKDhstuI9ONh7UYipvFB8Dv0QWcyfPDdrwa0NebX2Nei+G53FF0MRF59B30WwMP5qqo8B1bnEmGu+DH0RGTAunGw6VlRFvTD+WWxvQ6bVU2FrkU2Fyw+gLyIDtfrI1bWfF8mfQ/+KoV7jFYhF8l70XUQlkm/BPoYleizEABaJZzCBNjR74p7UQQl4/GZsZ0WGS+oU1k8cvnQt+iQyqETi1lTyLKnCW6/t9q0mLbaxIdPnjQKL1TNR0WUPAThbRBLF30h8Th9qvRH/b0szvHXVmSMuxtWJ44ftt6JvIoMKj+9IJc+G6strF9y6/vY6L3TzxKl6hxSOtwhfPa6d0Y8NZV32EDnYfBlYtzwub1L+XN3i8iPxdzjWImabf5/Rhz0x3n4bxkBk4HN5DybPhtS7jbx5eR3+3YZMq6eiEsoY+7EpqqIGuKqi1r8hJ+LybhyjDq7ykIjVxNsxBiIDP5J3YvLGVf1UzwTXeZhtUBXVRj3fjgkcR7FI3oFjM8F1HrxQvBNjIDJgXKxg8sZNpkvqsnCdB6qiBriuHkMXl0bPuufhOg9Brf3LGAORAePiFCZvnFTp43moLFzngaqoAc42jR2yVNw4lkFwnQePy3dgDEQGfiSXMXljomUcyyC4zgPrYyvILYvacx0TWGYNu3omOK2itfZaZb7xFoyByIBxeW8qgWUWlxLHMAxUvylfFsUisxeJbVnO3d8M+t3uxbVsVc8Ep1W0vrQ2vXCK3lyng8/l/6QSWEKxmmxh7MNE9Y8+bYpxeRhjIDJgtfYNrh4L6Veu3k8U3OauiqpFNeifyIFx8QImsEzyuNmz7v3CuNsq6nPxHoyByGCGxzenklcizXw6vgJjtoXLX5doKZ4B6iMHE1gGuf4o9Li8G2OwKRbJ38IYiAx8Lo5i8kohLo5irDaZOnp6t8s7G1RFDShbFXVdPRM8Lr+JsdgUC+VvYwxEBn4kFzF5I9YixuiCmVD8fkYs1kRV1ICyVNFRVc8E13nwIvF+jIHIgEWyjskbhVQcGJtLXOeBqqgBzl4Tk6NBnjcaJu7zIH4HYyAyYKGI0slzKqNn3W3hOg+0XY4B7qvHi9rFT1+C8YwK13lgobgBYyAy8CNRxeS5kJoQGMsocZ0HqqIGuK4eGzqEcYwa13moUBXVw+cyxOTZVNmqZ4IfiYMYq1XRO5f0SSXPohgXB9B/WXBdRb2q+E2MgcgAE2dLZa2eCYzL/RizTTEunsQYiAwwcbbEuLgVfZeN4JjDKqoeCzF8Y96Ww+ftD6USZ0G2nzcaFiyKP42x25TH6Z1LhbjaRpFxcTv6LivqDR4Yvy2pR1327mucgzEQnY1e49/DhNnS7vnmxei/rDAub8H4rWpjx2oCUDtgpJJlQeP4TiGX3+jHMT/W8Q8I5uxJTy4/if7Ljuf41yUWxX+CMWxpGBcLmCQbGufq4HIb8dnj9PPnGbharMu4/Fv0PS54kVzF8VhVGH8YY9iS+Fx8JJUcCxrn6qnYVWu/2tllkMrX8bvGOl9Dw9Wrs1nU/mv0PW4wLp7HcVlVGP8ZxrClYFz8eSopFjTq542GRYXHf4xjs6ktX0XdVU8Ro+9xxVXOErFI/gXGsCVgPP5DTIYtzfClPeh/XPG5/DiOz6a2bBX1a+lk2NAkJngEVfRjGMNEo95Q7OobKeNyDv2PO2pMOE6bmsSTvBCPiyOYBBua5MS6rqI+F3+FMUwszm7MR+Kj6HtSUGPD8drUJJ/sZ+Bz8QkcvA1thYS6rqIeb/wpxjBxuEqquseKvicNV/eRN1WTk33Sq19zUoO2oEm5Ma+DqxO+o1p7zePt38AYJgZXq8O9UN6GvicVV2sZEjEuHsYYJgIvan8YB2tL3v5mgP4nGbU8DnNgTQvLa+ccbEzeO5dcvdljK65lVPsrYR5syuNiCWMYa6bq7V3ObswbrgZXK+zHXSyMP4Z5sKlxeSpWG8ZFAwdpQ6YbYXlcfERdF0+CMBe2pR6JxnyOLe5uzLf/CH0Xwbj4P+yDpCe1qQTmcyzxI/EpHJwNmVZPhavLjsmV+BTmdOxw9vHD2x9C30V4rneQm0CpY4t5HSvU/kc4KBvqZyMwl8+aT7LGYY+rXJxNAh4bbULreue4SVY/xaEUVHjsbM3i3rAxjf6LcHbibBGVeZ/VXFw9gRgcM1u15Hz34i2g8aui880pV9+QGZcfQPdFUPW0JqPLrJGifgrLGMDQZXprqRLKG7EP0nA0VlVU/RSGA7Ah03f8uNpBbwsrxJyXDldvSzOtntv27TvH1WXHVtVYVFF313hm75n0I9FO90EatirVEn+jd/XG3n7OVFeXHVteh08ZHxtnuFoU4hluU824PIx9kOzJK+PWjSyUf4OB2tLUze1d6L8IVycOKZH4AR6DkcO4dLJ0zfRxYr/mZpMIUpfqS2szh+Jr8ViMjn0NZ9+QWRi/F90XQdVzNGKR/BIei5HBuLwdA7Sh2RP3GFXPSiicfGkjpRUcPml0rKzi7BsyF+9B30Wob5SpPkjO5HEp8Zg4x93zRmbVc4bH12IfJLcqxcN1wW1uqmfA5XXouwjGxb9hHyT3YpFs4rFxBqvJFgZkQ33dmD98MtUPyb1UAcNj4wxX154eF59A30X4XAjsgzRCcSHwGFnH5dK1Gb50AfovYk/73rXZxj2kAmGObWok16KMy2cxEBtSyUTfvWA8/lVSsVxPUj+SbTxO1vBvXDzP2Y15Lt6N/onBUXnFXNuU0yrKuHDy3sh+qiehj+sqyiJxEmOwgsM3774LfRPDQ+U3I+fW5KSKMi7c/KxJ1dMJzqsoF7djDEMlOOKmegaR/CX0TQwflWfMvU2p+YMxDA0WyTvQoQ31c2Oe6B/nVTSMT2MMQ8HVtafH5cfRN2EPj8t34DGwqkULj4V4PL4p5ciSpo+s7ET/hF3UYhw8DjZVqbaG+3Ad4+JpdGJDpquWiOHAovgX8VjYFIvEcxhD/9x4l8Mb8+23oXvCDU6raOedS/H7MIa+YFx+LuXAgqh6jhYWNt6Ox8SuxGMYQ18Erlamh+23om/CLU7fXFdfWptaXL4UYzCCcfGPqY4tiKpnOfAi8X48NjblRfJfMAYjgkU31TPg8ZvRNzECrmtud/WUhFKwMMDDdSyS92KHNkQ35ssFi9y8WyARi+R9GIMWrq49K5H4KPomRsfs/MmKX19OHSdbUvMMY+iJqzd0KJmumCfsw6L4cTxOVsXFZzCGQtzdmDfc55Nwgs/FlXisbMqsis4/cJazG/NV8SZ0T5QDVTzweFnWZzGGTHwu/jnDeOii6llu/FBejcfMprS3y/EX3DxTHtTEG9A3US5cV1H0n4mLoKh6jgcBb12Fx86m0H8ms2H79WoCddZ/qtsNIFWKB5XygX6JcuIfWekUFPWjDR7HYUn1b1S0KjXxOsbFCcbFQylF8r5Bhf6I8uJV26/pzIdQtvA4DkuqfyX0XQgLl30vXL4MtXu+efGgQl9E+fH2NwM8jsMS+iIIgiAIgiAIgiAIgiAIgiAIgiCIEVDh8f1+JP47T9hem9XVHdMHGxfqapvlR0mmqo1LcWwotNEFx7I5Jk3QTtce2xfJdn6Hjs/FVzpSS6fqS7likXwoaYt9FLG72noVi+TXtcXFw5sxbej8+aNXYL+mJH0xLh/FsaXUxzgVqbFsCNvlgXa69ti+UBn5rYRxeV4im+BF8rjP5YObByVjnd8ZOuMAygexvzwqB1qvTU0AQzEuHzfxiZwxTiUcGyppp+wM/GLcibBdHmina4/tjaUeFeLywQqXv4t9jwTGxQEWyec6weHB0VGnooqHsN8s1LKvlL2pNhK57nPupeijCGUzyDhNxpqy3xC2ywPtdO2xfV/qFALxXd2xWoVx+bQfFTxgp84o9QhJ0UN46wP6KvaNDGWCJlq/1HgYfeSh4us5OXuNc8Pvtnp7F/aPpOw2hO3yQDtde2zft1QeNCq2VVgkv5Z3QIJjd3bkcflDFsYrHpfPJn/Dth1pDKZogiZ9ZwnbdvtUY0A/SIW37s6bnIkPtnBKbW29wrj4Vi+/LJKPog8EbRJhuzzQTtce2yfCnJ6hgu2R1HUq+nBG0UGbnW9erKS+7e0MG9PTC40Lk7/lHbxeFa1ogiZ9ZynPX0caJwbj4vmUXWecd2z63V1rX6TGWTkkZnv61fCZstkQtssD7XTtsX0izGm3vKr45CBjtcJ0KHL3ktxTa1+E7btR/0cbncEUTVBs203H35GVlI2OrQLbb6raKNw6UPlVm2Ol7NYryyPYvhtsnwjb5YF2uvbYXsfO2988P/eYaozVCoyL72AgSrqvGcmrvtium34nqGK6KvaizaYW7zoP23eTaq/pU8GiOPvNyz1OxlR7A58KtNO1x/a6dgq1CRzaddRjrFbIu/ashOIGbJuFF4ovoG2vRAwyQRVok6hSbea+os8L4y9hexOfu+ebU2inY49tdWy6QTtde2yva6dQl3FoZ2I/VDCAzUCazZdh2yy8+dY1aNtrILYmKOPiR9g2Qf0P25v4VKCdjj221bHpBu107bG9rl0C2pnaDw0MwDSQ4GDjlWirNFVwC8bWBFXPZWPbBPU2Cmxv4lOBdjr22FbHphu007XH9rp2CWhnaj80MADTQNihxquDoytrqAsOyxlsm2Btgkaijm0TaILq2SWgnan90MAAjAOZW92hnrtHbZvL/3XH1gTduS+cxrYJNEH17BLQztR+aGAALgKxNUGxXTc0QfXsEtDO1H5oYAAuAhlkgs5w2UQbpeC2lUJbmqB6dgr1KxramdgPFQzARSD9TtCZSMYsyv42Pn3wVOEaSZqgenaKvFuPvYqAFTCIXgPxwvgxHW27ud7Xt3jsh3HxxKayJmetvaZet4I+EJqgve1mwvjzKs9ok2hPwRdfa2AQvQbSObs0pH7PRtuEogmK/ZwhaBscuX3Ni8T39oZ35vpKoAm6LhZ1TvRM+Vy8kJVnJZVr9OEEDCQRtkvAdnnqe4Ia6LKVlbOL7rd2QxN0Q3jSFxSAF9Ve21twPK2SDqY4AdguTy4mKIvkt7HvPGiC9ie1+THj8TPYvzMwoETYLgHb5cnFBO2c9Vx8F/vPgiaooepLnQVDO0N5tVqHgP07IxXYhrBdggr6DOUscu13gqb67xK27Wj9o+l76AOhCbouVRFTysi1F8anOxNzbe0l2LdTcAC9EjB9ZGVnt/xDrTeirVK/ExT771Znr/0Mm41K+n300w1N0HWdW28GKMyz0t59jXOwz5GAA9BNQELeYpF+Jyi27Ua9arFokmL7bmiC6tmVDhyA6UD8autVaKtkY4Iq1CRFGx1bmqB6dqUDB2A6ENcTVIE2L/rMvx9KE1TPrnTgAEwHUqYJyiLxv9g2gSaonl3pwAGYDiQI5U+irdIoJmiRPU1QPbvSgQPYHEjBb+ndzFRbH0TbjUTk3p4YzQRVG1Ok2xfZIGinY49tdWy6QTtde2yva1c6cACJvFA+hW2z6GyXk2GP7boZyQTl4t3YtpcNgnY69tg2USVqXY9ts0A7HZ8KbK9rVzoqA370oY2O7SgmqFrhj2172nSxvjVQ2rbX7S1/YTlts67nsG0WGXZaMWN7XbvScdktK2fjIBJVorh4hxAeP4U2OokYyQQtsGNc9PytGW0SVXj737FtN1M313ehTaJtzbXt2L4bFRfadNTjpFCkbBKf40jRShYWZR889Xdsu2nD5ZPYvpuRTdD8alY4zqKxbpt/4Cy0QdBm0yeXzxb5xfaJKmF7P7ZH0CYRthsLPC6WcCDd6iQShG02pXaf6HHQRjVB1bP+2L5bOMbCcSrVl4v9bdB5/Tna9utX5bfZLKy8ipTdhrDdeNBsbs/bwsZUM2H8XuweGdkEXf9Sl7LpSxon4ibzD5w1rPyeFx7zsfss0C4RthsfVld3DJREdZmgDprG6pdBJyiL5ONop20/6DiV1DhXV3dg14UM6re+tFbhrSew2zxS9hvCduPF3OoOv6a2fzZMZG1pbXddvFPZY5dZDDpBOxU/w1bbfm51RyVs/Uc/41TSHWeKAfJ7wYEjl+t8tCek+tgQths/VBLUBMDHAXJU4eL+jcT1rJwJnQma0ZcSts0D7Uztk3EyLlJ95Cmxwa6MMMyvF8rT/fjEfjbHMDEkB2NDu+dPXuzNt6/BvxftIFII9mN68NHO1D4B7ZvN7Wqcarz4dzQdCOi7dPklCIIgCILozf8DVASNIQZQTM4AAAAASUVORK5CYII=' };
 function brandLogoHtml() { return BRAND.logo ? `<img src="${BRAND.logo}" alt="YA Group" style="float:left;height:58px;margin:0 16px 10px 0">` : ''; }
 /* address block + package naming */
@@ -1754,28 +1750,10 @@ function engInitials(s) {
     return w.map(x => x[0].toUpperCase()).join('');
   }).filter(Boolean);
 }
-/* e.g. 2026-11-04-Subject-VI-RAM-1500-Houston-TX-RC */
+/* PDF file name, e.g. 2026-11-04-Subject-VI-RAM-1500-Houston-TX-RC */
 function pkgName(i) {
   const c = i.data.case || {}, v = vehicleData(i), a = c.vi_addr || {};
   return [c.vi_date || today(), c.subject ? 'Subject' : '', 'VI', nameSlug(v.make), nameSlug(v.model), nameSlug(a.city), nameSlug((a.st || '').toUpperCase()), ...engInitials(c.vi_eng)].filter(Boolean).join('-');
-}
-/* photo-log.csv for the package folder: the only place the delivered package records when each photo was taken
-   (iOS hands web apps photos without capture date, and the Photo Log is off in the PDF by default). */
-function photoLogCsv(photos) {
-  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""').replace(/\r?\n/g, ' ') + '"';
-  const rows = [['Photo No.', 'File', 'Section', 'Item', 'Caption', 'Time recorded (local)', 'Time recorded (UTC)']];
-  for (const p of photos) { const s = secById(p.sec); const f = s && fieldOf(s, p.field); const d = new Date(p.ts);
-    rows.push([p.num, PHOTO_FILE(p), s ? s.title : p.sec, f ? f.label : '', p.caption || '', isNaN(d) ? '' : d.toLocaleString('en-US', { timeZoneName: 'short' }), isNaN(d) ? '' : d.toISOString()]); }
-  return new TextEncoder().encode('\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n') + '\r\n');
-}
-const cleanFileName = s => String(s || '').replace(/[\\/:*?"<>|\x00-\x1f]+/g, '').replace(/\s+/g, ' ').replace(/[. ]+$/, '').trim();
-function askName(def, title, hint, tick) { // tick: optional label for a pre-ticked box; then resolves { name, ticked }
-  return new Promise(res => modal(`<h3>${title} <button class="btn sm" data-close>Cancel</button></h3><div class="hint" style="margin-bottom:8px">${hint}</div><input class="in" id="nmIn" value="${esc(def)}" autocomplete="off" autocapitalize="off" spellcheck="false">${tick ? `<label class="chk" style="margin-top:10px;font-size:15px"><input type="checkbox" id="nmTick" checked><span>${tick}</span></label>` : ''}<div class="row" style="margin-top:12px"><button class="btn primary" id="nmOk">Save</button><button class="btn" id="nmReset">Reset name</button></div>`, (box, close) => {
-    const inp = box.querySelector('#nmIn');
-    box.querySelector('#nmReset').onclick = () => { inp.value = def; inp.focus(); };
-    const ok = () => { const n = cleanFileName(inp.value) || def; const tk = box.querySelector('#nmTick'); close(); res(tick ? { name: n, ticked: !!(tk && tk.checked) } : n); };
-    box.querySelector('#nmOk').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
-  }));
 }
 function inspTitle(i) { const c = (i.data.case || {}); const v = vehicleData(i); const veh = [v.year, v.make, v.model].filter(Boolean).join(' '); return (c.case || 'Untitled inspection') + (veh ? ' — ' + veh : ''); }
 
@@ -1879,9 +1857,21 @@ function modal(inner, bind) {
 }
 
 /* ---------- section form ---------- */
-function photosFor(sid, fid) { return S.photos.filter(p => p.sec === sid && p.field === fid).sort((a, b) => a.num - b.num); }
+/* Two kinds of photo (v24):
+   - named: dropped in from the case photo folders on the PC. Carries the file name (e.g. "261596_c 014") in p.name and is
+     what the PDF prints. Only a reduced copy is kept; the original stays in the case folder.
+   - iPad / reference: taken in the app at the inspection. Numbered "Photo N", full-resolution original kept for export.
+     Once a record holds named photos these are reference only and are left out of the PDF unless the report option is ticked. */
+const isNamed = p => !!p.name;
+const plabel = p => isNamed(p) ? p.name : 'Photo ' + p.num;
+const nameCmp = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+const photoCmp = (a, b) => isNamed(a) !== isNamed(b) ? (isNamed(a) ? -1 : 1) : isNamed(a) ? (nameCmp(a.name, b.name) || (a.ts < b.ts ? -1 : 1)) : a.num - b.num;
+const namedPhotos = () => S.photos.filter(isNamed);
+const refPhotos = () => S.photos.filter(p => !isNamed(p));
+function photosFor(sid, fid) { return S.photos.filter(p => p.sec === sid && p.field === fid).sort(photoCmp); }
+function printPhotos(sid, fid, opts) { const ps = photosFor(sid, fid); return opts && opts.refs ? ps : ps.filter(isNamed); }
 function camBtn(sid, fid) { const n = photosFor(sid, fid).length; return `<button class="cam ${n ? 'has' : ''}" data-cam="${fid}" type="button">${CAM_SVG}${n ? `<span class="n">${n}</span>` : ''}</button>`; }
-function thumbs(sid, fid) { const ps = photosFor(sid, fid); if (!ps.length) return ''; return `<div class="thumbs">${ps.map(p => `<div class="th" data-ph="${p.id}"><img src="${p.thumb}" alt=""><b>${p.num}</b></div>`).join('')}</div>`; }
+function thumbs(sid, fid) { const ps = photosFor(sid, fid); if (!ps.length) return ''; const hasNamed = S.photos.some(isNamed); return `<div class="thumbs">${ps.map(p => `<div class="th ${isNamed(p) ? 'nm' : hasNamed ? 'ref' : ''}" data-ph="${p.id}" title="${esc(plabel(p))}"><img src="${p.thumb}" alt="">${isNamed(p) ? `<span>${esc(p.name)}</span>` : `<b>${p.num}</b>`}</div>`).join('')}</div>`; }
 
 function renderSection() {
   if (S.sec === '__photos') return renderPhotoLog();
@@ -1995,12 +1985,13 @@ const titleCase = s => (s || '').toLowerCase().replace(/\b\w/g, c => c.toUpperCa
 let camTarget = null;
 function startPhoto(sid, fid) {
   camTarget = { sid, fid };
-  modal(`<h3>Add photo <button class="btn sm" data-close>Cancel</button></h3><div class="row"><button class="btn primary" id="pCam">${CAM_SVG} Take Photo</button><button class="btn" id="pLib">Choose from Library</button></div>`, (box, close) => {
+  modal(`<h3>Add photo <button class="btn sm" data-close>Cancel</button></h3><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="pCam">${CAM_SVG} Take Photo</button><button class="btn" id="pLib">Choose from Library</button><button class="btn" id="pNamed">Add named files…</button></div><div class="hint" style="margin-top:10px"><b>Add named files</b> keeps each file's name as its label in the PDF (e.g. 261596_c 014). On a PC you can also drag files from the case photo folders straight onto an item.</div>`, (box, close) => {
     box.querySelector('#pCam').onclick = () => { close(); $('#camInput').click(); };
     box.querySelector('#pLib').onclick = () => { close(); $('#libInput').click(); };
+    box.querySelector('#pNamed').onclick = () => { close(); camTarget.named = true; $('#libInput').click(); };
   });
 }
-$('#camInput').onchange = $('#libInput').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (!files.length || !camTarget) return; for (const f of files) await addPhoto(f, camTarget.sid, camTarget.fid); renderSection(); renderSide(); toast(files.length + ' photo' + (files.length > 1 ? 's' : '') + ' added'); };
+$('#camInput').onchange = $('#libInput').onchange = async e => { const files = [...e.target.files]; e.target.value = ''; if (!files.length || !camTarget) return; if (camTarget.named) return addNamedFiles(files, camTarget.sid, camTarget.fid); for (const f of files) await addPhoto(f, camTarget.sid, camTarget.fid); renderSection(); renderSide(); toast(files.length + ' photo' + (files.length > 1 ? 's' : '') + ' added'); };
 
 function loadImg(blob) { return new Promise((res, rej) => { const u = URL.createObjectURL(blob); const im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = rej; im.src = u; }); }
 function scale(im, max, q, asBlob) { const r = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)); const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return asBlob ? new Promise(res => c.toBlob(res, 'image/jpeg', q)) : c.toDataURL('image/jpeg', q); }
@@ -2012,19 +2003,54 @@ async function addPhoto(file, sid, fid) {
   const p = { id: uid(), inspId: S.insp.id, sec: sid, field: fid, num: S.insp.photoSeq, ts: new Date().toISOString(), caption: '', thumb, repBuf, origBuf, origType: file.type || 'image/jpeg', origName: file.name || '' };
   await DB.put('photos', p); p.rep = rep; p.orig = new Blob([origBuf], { type: p.origType }); S.photos.push(p); await saveNow();
 }
+/* Named photos: files dropped (or picked) from the case photo folders. The label is the file name without its extension.
+   Nothing is written back to those folders - the browser only reads the dropped file. */
+const IMG_EXT = /\.(jpe?g|png|webp|gif|bmp)$/i;
+const baseName = n => String(n || '').replace(/\.[A-Za-z0-9]{2,5}$/, '').trim();
+async function addNamedPhoto(file, sid, fid) {
+  const im = await loadImg(file);
+  const thumb = scale(im, 320, .7); const rep = await scale(im, 1600, .82, true); const repBuf = await blobToBuf(rep);
+  const p = { id: uid(), inspId: S.insp.id, sec: sid, field: fid, num: 0, name: baseName(file.name), ts: new Date().toISOString(), fileTime: file.lastModified ? new Date(file.lastModified).toISOString() : '', caption: '', thumb, repBuf, origType: 'image/jpeg', origName: file.name || '' };
+  await DB.put('photos', p); p.rep = rep; p.orig = rep; S.photos.push(p);
+}
+let namedBusy = false;
+async function addNamedFiles(files, sid, fid) {
+  if (namedBusy) return toast('Still adding the last batch…'); namedBusy = true;
+  const insp = S.insp; let added = 0, dup = 0, bad = 0; const list = [...files].sort((a, b) => nameCmp(a.name, b.name));
+  try {
+    for (let k = 0; k < list.length; k++) {
+      const f = list[k]; if (S.insp !== insp) break;
+      if (!(/^image\//.test(f.type) || IMG_EXT.test(f.name))) { bad++; continue; }
+      const nm = baseName(f.name); if (S.photos.some(p => p.sec === sid && p.field === fid && p.name === nm)) { dup++; continue; }
+      if (list.length > 1) toast(`Adding ${k + 1} of ${list.length}…`);
+      try { await addNamedPhoto(f, sid, fid); added++; } catch (e) { console.error(e); bad++; }
+    }
+    if (added) await saveNow();
+  } finally { namedBusy = false; }
+  if (S.insp === insp) { renderSection(); renderSide(); }
+  toast([added ? added + ' photo' + (added > 1 ? 's' : '') + ' added' : 'Nothing added', dup ? dup + ' already on this item' : '', bad ? bad + ' not an image' : ''].filter(Boolean).join(' · '));
+}
+/* drag and drop from Explorer onto a field or sub-heading (section screen only) */
+const dropTarget = e => { if (!S.insp || !S.sec || S.sec === '__photos' || $('#app').classList.contains('hidden')) return null; const el = e.target && e.target.closest ? e.target.closest('#main [data-f], #main .hd') : null; if (!el) return null; return { el, fid: el.dataset.f || el.id.replace(/^hd_/, '') }; };
+const hasFiles = e => !!(e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files'));
+let dropEl = null; const setDrop = el => { if (dropEl === el) return; if (dropEl) dropEl.classList.remove('drop'); dropEl = el; if (el) el.classList.add('drop'); };
+window.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); const t = dropTarget(e); setDrop(t ? t.el : null); e.dataTransfer.dropEffect = t ? 'copy' : 'none'; });
+window.addEventListener('dragleave', e => { if (!e.relatedTarget) setDrop(null); });
+window.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); /* never let a missed drop open the image in place of the app */ const t = dropTarget(e); setDrop(null); if (!t) return toast('Drop photos onto an item or sub-heading'); const files = [...e.dataTransfer.files]; if (files.length) addNamedFiles(files, S.sec, t.fid); });
+
 function photoLabel(p) { const s = secById(p.sec); const f = s && fieldOf(s, p.field); return (s ? s.title : p.sec) + (f ? ' › ' + f.label : ''); }
 function photoModal(id) {
   const p = S.photos.find(x => x.id === id); if (!p) return;
   const url = URL.createObjectURL(p.rep);
-  modal(`<h3>Photo ${p.num} <button class="btn sm" data-close>Done</button></h3><div class="pv"><img src="${url}" onerror="this.onerror=null;this.src=this.dataset.t" data-t="${p.thumb}" style="width:100%;height:auto;max-height:50vh;object-fit:contain"></div><div class="pi"><div class="pn">${esc(photoLabel(p))}</div><div class="hint">${new Date(p.ts).toLocaleString()}</div><input class="in" id="pCap" value="${esc(p.caption)}" placeholder="Caption"><div class="acts"><button class="btn sm" id="pMove">Move to…</button><button class="btn sm danger" id="pDel">Delete</button></div></div>`, (box, close) => {
+  modal(`<h3>${esc(plabel(p))} <button class="btn sm" data-close>Done</button></h3><div class="pv"><img src="${url}" onerror="this.onerror=null;this.src=this.dataset.t" data-t="${p.thumb}" style="width:100%;height:auto;max-height:50vh;object-fit:contain"></div><div class="pi"><div class="pn">${esc(photoLabel(p))}</div><div class="hint">${isNamed(p) ? 'Named photo · added ' : 'iPad photo · taken '}${new Date(p.ts).toLocaleString()}</div><input class="in" id="pCap" value="${esc(p.caption)}" placeholder="Caption"><div class="acts"><button class="btn sm" id="pMove">Move to…</button><button class="btn sm danger" id="pDel">Delete</button></div></div>`, (box, close) => {
     box.querySelector('#pCap').oninput = e => { p.caption = e.target.value; DB.put('photos', toRecord(p)); };
-    box.querySelector('#pDel').onclick = async () => { if (!confirm('Delete photo ' + p.num + '?')) return; await DB.del('photos', p.id); S.photos = S.photos.filter(x => x.id !== p.id); close(); renderSection(); renderSide(); };
+    box.querySelector('#pDel').onclick = async () => { if (!confirm('Delete ' + plabel(p) + (isNamed(p) ? ' from these notes? The file in the case folder is not touched.' : '?'))) return; await DB.del('photos', p.id); S.photos = S.photos.filter(x => x.id !== p.id); close(); renderSection(); renderSide(); };
     box.querySelector('#pMove').onclick = () => { close(); movePhoto(p); };
   });
 }
 function movePhoto(p) {
   const opts = []; for (const sid of S.insp.enabled) { const s = secById(sid); if (!s) continue; for (const f of s.fields) opts.push(`<option value="${sid}|${f.id}" ${p.sec === sid && p.field === f.id ? 'selected' : ''}>${esc(s.short)} › ${esc(f.label)}</option>`); }
-  modal(`<h3>Move photo ${p.num} <button class="btn sm" data-close>Cancel</button></h3><select class="in" id="mvSel">${opts.join('')}</select><div class="row" style="margin-top:12px"><button class="btn primary" id="mvOk">Move</button></div>`, (box, close) => {
+  modal(`<h3>Move ${esc(plabel(p))} <button class="btn sm" data-close>Cancel</button></h3><select class="in" id="mvSel">${opts.join('')}</select><div class="row" style="margin-top:12px"><button class="btn primary" id="mvOk">Move</button></div>`, (box, close) => {
     box.querySelector('#mvOk').onclick = async () => { const [sid, fid] = box.querySelector('#mvSel').value.split('|'); p.sec = sid; p.field = fid; await DB.put('photos', toRecord(p)); close(); renderSection(); renderSide(); };
   });
 }
@@ -2033,46 +2059,52 @@ function photosReportOrder() {
   const out = []; const seen = new Set();
   for (const sid of S.insp.enabled) { const s = secById(sid); if (!s) continue; for (const f of s.fields) for (const p of photosFor(sid, f.id)) { out.push(p); seen.add(p.id); } }
   for (const p of S.photos.slice().sort((a, b) => a.num - b.num)) if (!seen.has(p.id)) out.push(p);
-  return out;
+  return out.filter(p => !isNamed(p));
 }
 function photoNumState() {
-  const byNum = S.photos.slice().sort((a, b) => a.num - b.num); const n = byNum.length;
+  const byNum = refPhotos().sort((a, b) => a.num - b.num); const n = byNum.length;
   const gaps = byNum.some((p, k) => p.num !== k + 1);
   const ro = photosReportOrder(); let ooo = false; for (let k = 1; k < ro.length; k++) if (ro[k].num < ro[k - 1].num) { ooo = true; break; }
   return { n, gaps, ooo, last: n ? byNum[n - 1].num : 0 };
 }
 async function renumberPhotos(mode) {
-  const order = mode === 'time' ? S.photos.slice().sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : a.num - b.num)) : photosReportOrder();
+  const order = mode === 'time' ? refPhotos().sort((a, b) => (a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : a.num - b.num)) : photosReportOrder();
   let changed = 0;
   for (let k = 0; k < order.length; k++) { const p = order[k]; if (p.num !== k + 1) { p.num = k + 1; await DB.put('photos', toRecord(p)); changed++; } }
   S.insp.photoSeq = order.length; await saveNow();
   return changed;
 }
-/* Save-time renumbering: if the numbers have gaps or do not rise in report order, offer to fix them first. */
-function renumNote(st) { return [st.gaps ? 'have gaps' : '', st.ooo ? 'are out of report order' : ''].filter(Boolean).join(' and '); }
-function askRenumber(st) { // resolves true (renumber, then save) or false (save as is); Cancel leaves it unresolved
-  return new Promise(res => modal(`<h3>Photo numbers <button class="btn sm" data-close>Cancel</button></h3><div class="hint" style="margin-bottom:12px">The photo numbers ${renumNote(st)} (${st.n} photos, highest number ${st.last}). Renumbering makes them 1–${st.n} in the order they appear in the report. Anything saved earlier keeps the old numbers.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" id="rqYes">Renumber, then save</button><button class="btn" id="rqNo">Save as is</button></div>`, (box, close) => {
-    box.querySelector('#rqYes').onclick = () => { close(); res(true); }; box.querySelector('#rqNo').onclick = () => { close(); res(false); };
-  }));
-}
-async function renumberForSave() { const c = await renumberPhotos('report'); if (S.rpRebuild) S.rpRebuild(); if (c) toast(c + ' photo' + (c > 1 ? 's' : '') + ' renumbered'); }
 function renumberModal() {
   const st = photoNumState();
-  modal(`<h3>Renumber photos <button class="btn sm" data-close>Cancel</button></h3><div class="hint" style="margin-bottom:12px">${st.n} photos, currently numbered up to ${st.last}. Renumbering makes them 1–${st.n} with no gaps. Captions, timestamps, original file names and section links are not changed. PDFs or exports made earlier will still show the old numbers.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" id="rnRep">In report order</button><button class="btn" id="rnTime">In order taken</button></div><div class="hint" style="margin-top:10px"><b>Report order</b>: numbers increase as you read down the report, section by section. <b>Order taken</b>: numbers follow the time each photo was shot; the photo log and appendix run in sequence, but inline photos can jump if you shot out of section order.</div>`, (box, close) => {
+  modal(`<h3>Renumber iPad photos <button class="btn sm" data-close>Cancel</button></h3><div class="hint" style="margin-bottom:12px">${st.n} iPad photos, currently numbered up to ${st.last}. Renumbering makes them 1–${st.n} with no gaps. Captions, timestamps, original file names and section links are not changed. PDFs or exports made earlier will still show the old numbers.</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" id="rnRep">In report order</button><button class="btn" id="rnTime">In order taken</button></div><div class="hint" style="margin-top:10px"><b>Report order</b>: numbers increase as you read down the report, section by section. <b>Order taken</b>: numbers follow the time each photo was shot. Named photos are not affected.</div>`, (box, close) => {
     const go = async mode => { const c = await renumberPhotos(mode); close(); renderSection(); renderSide(); toast(c ? c + ' photo' + (c > 1 ? 's' : '') + ' renumbered' : 'Already in sequence'); };
     box.querySelector('#rnRep').onclick = () => go('report'); box.querySelector('#rnTime').onclick = () => go('time');
   });
 }
 function renderPhotoLog() {
-  const ps = S.photos.slice().sort((a, b) => a.num - b.num);
+  const named = namedPhotos().sort(photoCmp); const refs = refPhotos().sort((a, b) => a.num - b.num);
   const st = photoNumState();
-  let h = `<div class="wrap"><div class="sec-title"><h2>Photo Log</h2><span class="hint">${ps.length} photos</span>${ps.length ? '<button class="btn sm" id="btnRenum" style="margin-left:auto">Renumber…</button>' : ''}</div>`;
-  if (st.gaps || st.ooo) h += `<div class="hint" style="margin:0 0 12px;padding:10px 12px;border:1px solid #d9a441;border-radius:8px;background:#fff8e6;color:#5a4200">${st.gaps ? `Photo numbers have gaps (${st.n} photos, highest number ${st.last}) — usually from deleted photos. ` : ''}${st.ooo ? 'Numbers do not increase in report order (photos taken out of section order, or moved). ' : ''}Use Renumber to fix.</div>`;
-  if (!ps.length) h += '<div class="empty"><b>No photos yet</b>Use the camera button on any field or section heading.</div>';
-  for (const p of ps) h += `<div class="card" data-ph="${p.id}"><img src="${p.thumb}" style="width:84px;height:84px;object-fit:cover;border-radius:8px"><div class="info"><div class="t">Photo ${p.num}${p.caption ? ' — ' + esc(p.caption) : ''}</div><div class="m">${esc(photoLabel(p))}</div><div class="m">${new Date(p.ts).toLocaleString()}</div></div></div>`;
+  let h = `<div class="wrap"><div class="sec-title"><h2>Photo Log</h2><span class="hint">${named.length} named · ${refs.length} iPad</span></div>`;
+  if (!S.photos.length) h += '<div class="empty"><b>No photos yet</b>Use the camera button on any field or section heading, or on a PC drag files from the case photo folders onto an item.</div>';
+  const card = p => `<div class="card" data-ph="${p.id}"><img src="${p.thumb}" style="width:84px;height:84px;object-fit:cover;border-radius:8px"><div class="info"><div class="t">${esc(plabel(p))}${p.caption ? ' — ' + esc(p.caption) : ''}</div><div class="m">${esc(photoLabel(p))}</div><div class="m">${new Date(p.ts).toLocaleString()}</div></div></div>`;
+  if (named.length) { h += `<div class="secgrp" style="margin:6px 0 8px">Named photos (${named.length}) — printed in the PDF</div>`; for (const p of named) h += card(p); }
+  if (refs.length) {
+    h += `<div class="sec-title" style="margin-top:18px"><div class="secgrp">iPad photos (${refs.length})${named.length ? ' — reference only, not printed' : ''}</div><span style="margin-left:auto;display:flex;gap:8px"><button class="btn sm" id="btnRenum">Renumber…</button>${named.length ? '<button class="btn sm danger" id="btnClrRef">Remove iPad photos…</button>' : ''}</span></div>`;
+    if (st.gaps || st.ooo) h += `<div class="hint" style="margin:0 0 12px;padding:10px 12px;border:1px solid #d9a441;border-radius:8px;background:#fff8e6;color:#5a4200">${st.gaps ? `iPad photo numbers have gaps (${st.n} photos, highest number ${st.last}) — usually from deleted photos. ` : ''}${st.ooo ? 'Numbers do not increase in report order (photos taken out of section order, or moved). ' : ''}Renumber fixes this if it matters to you.</div>`;
+    for (const p of refs) h += card(p);
+  }
   $('#main').innerHTML = h + '</div>';
-  $('#main').onclick = e => { if (e.target.closest('#btnRenum')) return renumberModal(); const th = e.target.closest('[data-ph]'); if (th) photoModal(th.dataset.ph); };
+  $('#main').onclick = e => { if (e.target.closest('#btnRenum')) return renumberModal(); if (e.target.closest('#btnClrRef')) return clearRefPhotos(); const th = e.target.closest('[data-ph]'); if (th) photoModal(th.dataset.ph); };
   $('#main').oninput = null;
+}
+/* Remove the iPad (reference) photos from this record once the named photos are in. The app holds the only
+   full-resolution copy of them unless they were exported, so the prompt says so and wants a typed count. */
+async function clearRefPhotos() {
+  const refs = refPhotos(); if (!refs.length) return;
+  const ans = prompt(`Remove all ${refs.length} iPad photos from this record?\n\nThis deletes the app's full-resolution copies. Do it only after they are saved in the case folder (Export puts them in photos/). Named photos and notes are kept.\n\nType ${refs.length} to confirm.`);
+  if (ans == null) return; if (String(ans).trim() !== String(refs.length)) return toast('Not removed');
+  for (const p of refs) await DB.del('photos', p.id);
+  S.photos = S.photos.filter(isNamed); S.insp.photoSeq = 0; await saveNow(); renderSection(); renderSide(); toast(refs.length + ' iPad photos removed');
 }
 
 /* ===================== report ===================== */
@@ -2097,28 +2129,19 @@ function tableHtml(f, rows, blank) {
   const body = blank ? Array.from({ length: 8 }, () => `<tr class="blankrows">${f.columns.map(() => '<td></td>').join('')}</tr>`).join('') : rows.filter(r => isFilled(r)).map(r => `<tr>${f.columns.map(c => `<td>${esc(r[c.id])}</td>`).join('')}</tr>`).join('');
   return `<table><thead><tr>${f.columns.map(c => `<th>${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
 }
-function photosHtml(ps, urls, opts) { if (!ps.length) return ''; const link = opts && opts.appendix; return `<div class="photos">${ps.map(p => `<a class="ph" id="inl-${p.id}" ${link ? `href="#app-${p.id}"` : ''}><img src="${urls[p.id]}" onerror="this.onerror=null;this.src=this.dataset.t" data-t="${p.thumb}"><b>Photo ${p.num}</b>${link ? ' ↗' : ''}${p.caption ? ' — ' + esc(p.caption) : ''}</a>`).join('')}</div>`; }
-function appendixHtml(ps, urls, per) {
-  if (!ps.length) return '';
-  let h = `<h2 id="appendix">Photographs</h2><div class="appx per${per}">`;
-  for (const p of ps) {
-    const s = secById(p.sec); const f = s && fieldOf(s, p.field);
-    h += `<div class="ap" id="app-${p.id}"><img src="${urls[p.id]}" onerror="this.onerror=null;this.src=this.dataset.t" data-t="${p.thumb}"><div class="cap"><b>Photo ${p.num}</b>${p.caption ? ' — ' + esc(p.caption) : ''}<br><a href="#sec-${p.sec}">${esc(s ? s.title : p.sec)}${f ? ' › ' + esc(f.label) : ''}</a> · ${new Date(p.ts).toLocaleString()}</div></div>`;
-  }
-  return h + '</div>';
-}
+function photosHtml(ps, urls) { if (!ps.length) return ''; return `<div class="photos">${ps.map(p => `<a class="ph" id="inl-${p.id}"><img src="${urls[p.id]}" onerror="this.onerror=null;this.src=this.dataset.t" data-t="${p.thumb}"><b>${esc(plabel(p))}</b>${p.caption ? ' — ' + esc(p.caption) : ''}</a>`).join('')}</div>`; }
 
 function renderReport() {
   const i = S.insp; $('#app').classList.add('hidden'); const R = $('#report'); R.classList.remove('hidden');
   $('#btnBack').classList.remove('hidden'); $('#btnBack').onclick = () => { location.hash = '#/i/' + i.id + '/' + (S.sec || ''); };
-  $('#ttl').textContent = 'Report — ' + inspTitle(i); $('#sub').textContent = ''; $('#topActs').innerHTML = '<button class="tb" id="btnPkg" title="Client folder: the PDF plus a photos folder of full-resolution originals, linked from the PDF">Save package</button><button class="tb" id="btnPrint">Save PDF</button>';
-  $('#btnPrint').onclick = () => savePdf(S.rpOpts); $('#btnPkg').onclick = () => savePackage(S.rpOpts);
+  $('#ttl').textContent = 'Report — ' + inspTitle(i); $('#sub').textContent = ''; $('#topActs').innerHTML = '<button class="tb" id="btnPrint">Save PDF</button>';
+  $('#btnPrint').onclick = () => savePdf(S.rpOpts);
   const urls = {}; for (const p of S.photos) urls[p.id] = URL.createObjectURL(p.rep);
-  const turls = {}; for (const p of S.photos) turls[p.id] = p.thumb;
-  const opts = S.rpOpts = { blank: false, allFields: false, photos: true, log: false, appendix: false, per: 4 };
+  const nNamed = namedPhotos().length, nRef = refPhotos().length;
+  const opts = S.rpOpts = { blank: false, allFields: false, photos: true, refs: !nNamed }; /* refs: print the iPad photos too (on by itself only while the record has no named photos) */
   const build = () => {
     const c = i.data.case || {}; const v = vehicleData(i); const pr = profileById(i.profile);
-    let h = `<div class="rp-tools"><span style="font-weight:600;font-size:14px">Report options:</span><label><input type="checkbox" id="oBlank" ${opts.blank ? 'checked' : ''}> Blank form (for handwriting)</label><label><input type="checkbox" id="oAll" ${opts.allFields ? 'checked' : ''}> Include empty fields</label><label><input type="checkbox" id="oPh" ${opts.photos ? 'checked' : ''}> Photos inline</label><label><input type="checkbox" id="oLog" ${opts.log ? 'checked' : ''}> Photo log</label><label><input type="checkbox" id="oApx" ${opts.appendix ? 'checked' : ''}> Photo appendix</label><label>per page <select id="oPer" ${opts.appendix ? '' : 'disabled'}>${[1, 2, 4, 6].map(n => `<option value="${n}" ${opts.per === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div><div class="rp ${opts.blank ? 'blankform' : ''}">`;
+    let h = `<div class="rp-tools"><span style="font-weight:600;font-size:14px">Report options:</span><label><input type="checkbox" id="oBlank" ${opts.blank ? 'checked' : ''}> Blank form (for handwriting)</label><label><input type="checkbox" id="oAll" ${opts.allFields ? 'checked' : ''}> Include empty fields</label><label><input type="checkbox" id="oPh" ${opts.photos ? 'checked' : ''}> Photos inline</label>${nNamed && nRef ? `<label><input type="checkbox" id="oRef" ${opts.refs ? 'checked' : ''}> Include iPad photos (${nRef})</label>` : ''}${nNamed && nRef && !opts.refs && opts.photos && !opts.blank ? `<span style="font-size:13px;opacity:.85">${nNamed} named photos print · ${nRef} iPad photos do not</span>` : ''}</div><div class="rp ${opts.blank ? 'blankform' : ''}">`;
     h += `<div class="cover">${brandLogoHtml()}<h1 style="${BRAND.logo ? 'line-height:58px;margin:0 0 10px' : ''}">${esc(pr.doc)}</h1><div class="k" style="clear:both"><b>Case</b><span>${esc(c.case)}</span><b>Date</b><span>${esc(fmtDate(c.vi_date))}</span><b>${pr.id === 'trailer' ? 'Trailer' : 'Vehicle'}</b><span>${esc([v.year, v.make, v.model, v.trim].filter(Boolean).join(' ') + (c.subject ? ' (Subject)' : ''))}</span><b>VIN</b><span>${esc(v.vin)}</span><b>Type</b><span>${esc(pr.label)}</span><b>Unit / Plate</b><span>${esc([v.unit, v.license].filter(Boolean).join(' · '))}</span><b>Location</b><span>${esc(addrLines(c.vi_addr).join(', '))}</span><b>Engineers</b><span>${esc(c.vi_eng)}</span><b>Client</b><span>${esc(c.client)}</span><b>File No.</b><span>${esc(c.fileno)}</span></div></div>`;
     let first = true;
     for (const sid of i.enabled) {
@@ -2128,48 +2151,43 @@ function renderReport() {
       for (const f of s.fields) {
         if (f.type === 'heading') {
           closeGrp(); grpNa = !!i.na[sid + '.' + f.id];
-          const ps = opts.photos ? photosFor(sid, f.id) : [];
-          grpHtml = `<h3>${esc(f.label)}${grpNa ? '<span class="na">NOT APPLICABLE / NOT EVALUATED</span>' : ''}</h3>`; grpBody = photosHtml(ps, opts.appendix ? turls : urls, opts);
+          const ps = opts.photos ? printPhotos(sid, f.id, opts) : [];
+          grpHtml = `<h3>${esc(f.label)}${grpNa ? '<span class="na">NOT APPLICABLE / NOT EVALUATED</span>' : ''}</h3>`; grpBody = photosHtml(ps, urls);
           continue;
         }
         if (grpNa && !opts.blank) continue;
-        const vh = valHtml(f, d[f.id], opts.blank); const ps = opts.photos && !opts.blank ? photosFor(sid, f.id) : [];
+        const vh = valHtml(f, d[f.id], opts.blank); const ps = opts.photos && !opts.blank ? printPhotos(sid, f.id, opts) : [];
         if (!vh && !opts.allFields && !ps.length) continue;
         if (!open) { grpBody += '<div class="kv">'; open = true; }
         const wide = f.full || ['area', 'table', 'lr', 'lrsel', 'mc', 'multi'].includes(f.type) || ps.length;
         grpBody += `<div class="it ${wide ? 'full' : ''}"><div class="k">${esc(f.label)}</div>${vh || '<div class="v"></div>'}</div>`;
-        if (ps.length) { grpBody += `<div class="it full">${photosHtml(ps, opts.appendix ? turls : urls, opts)}</div>`; }
+        if (ps.length) { grpBody += `<div class="it full">${photosHtml(ps, urls)}</div>`; }
       }
       closeGrp();
       if (!body.trim() && !opts.allFields && !opts.blank) continue;
       h += `<h2 class="${first ? 'first' : ''}" id="sec-${sid}">${esc(s.title)}</h2>${body}`; first = false;
     }
-    if (opts.log && S.photos.length && !opts.blank) {
-      h += `<h2>Photo Log</h2><table class="log"><thead><tr><th>No.</th><th>Section / Item</th><th>Caption</th><th>Time</th></tr></thead><tbody>${S.photos.slice().sort((a, b) => a.num - b.num).map(p => `<tr><td>${opts.appendix ? `<a href="#app-${p.id}">${p.num}</a>` : p.num}</td><td><a href="#sec-${p.sec}">${esc(photoLabel(p))}</a></td><td>${esc(p.caption)}</td><td>${new Date(p.ts).toLocaleString()}</td></tr>`).join('')}</tbody></table>`;
-    }
-    if (opts.appendix && !opts.blank) h += appendixHtml(S.photos.slice().sort((a, b) => a.num - b.num), urls, opts.per);
     h += `<div class="foot">${esc(BRAND.footer)}</div></div>`;
     R.innerHTML = h;
     R.querySelector('#oBlank').onchange = e => { opts.blank = e.target.checked; build(); };
     R.querySelector('#oAll').onchange = e => { opts.allFields = e.target.checked; build(); };
     R.querySelector('#oPh').onchange = e => { opts.photos = e.target.checked; build(); };
-    R.querySelector('#oLog').onchange = e => { opts.log = e.target.checked; build(); };
-    R.querySelector('#oApx').onchange = e => { opts.appendix = e.target.checked; build(); };
-    R.querySelector('#oPer').onchange = e => { opts.per = +e.target.value; build(); };
+    const oRef = R.querySelector('#oRef'); if (oRef) oRef.onchange = e => { opts.refs = e.target.checked; build(); };
   };
   S.rpRebuild = build; build(); window.scrollTo(0, 0);
 }
 
 /* ===================== export / import (zip) ===================== */
 const CRC = (() => { const t = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return b => { let c = -1; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }; })();
-function zipStore(entries) { // entries: [{name, data:Uint8Array}] -> Blob (stored, no compression)
+function zipStore(entries) { // entries: [{name, data:Uint8Array, date?}] -> Blob (stored, no compression). date sets the file's modified time (local)
   const parts = []; const cd = []; let off = 0; const enc = new TextEncoder();
   const u16 = n => [n & 255, (n >> 8) & 255], u32 = n => [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255];
+  const dos = d => { d = new Date(d || Date.now()); if (isNaN(d) || d.getFullYear() < 1980) d = new Date(); return [...u16((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)), ...u16(((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate())]; };
   for (const e of entries) {
-    const nm = enc.encode(e.name); const crc = CRC(e.data); const sz = e.data.length;
-    const lh = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0), ...nm]);
+    const nm = enc.encode(e.name); const crc = CRC(e.data); const sz = e.data.length; const td = dos(e.date);
+    const lh = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...td, ...u32(crc), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0), ...nm]);
     parts.push(lh, e.data);
-    cd.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0), ...u32(crc), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off), ...nm]));
+    cd.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...td, ...u32(crc), ...u32(sz), ...u32(sz), ...u16(nm.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off), ...nm]));
     off += lh.length + sz;
   }
   const cdLen = cd.reduce((a, b) => a + b.length, 0);
@@ -2215,14 +2233,16 @@ function deliverFile(file, label, note) {
    grouped until a part reaches PART_MB, a section bigger than that is split on its own. Every part carries
    inspection.json (full record + the manifest of the photos in that part) so parts import in any order. */
 const PART_MB = 150;
-const PHOTO_FILE = p => `photos/P${String(p.num).padStart(3, '0')}.jpg`;
+/* In the export zip: iPad photos are photos/P001.jpg… (full resolution, file date = time taken) - the set that goes to the case
+   photo folder for sorting. Named photos travel as named/<id>.jpg (the reduced copies) only so the record round-trips. */
+const PHOTO_FILE = p => isNamed(p) ? `named/${p.id}.jpg` : `photos/P${String(p.num).padStart(3, '0')}.jpg`;
 const photoBuf = p => p.origBuf || p.repBuf || dataUrlToBuf(p.thumb);
 function exportParts(i) {
   const cap = PART_MB * 1048576; const order = (i.enabled || []).slice(); for (const p of S.photos) if (!order.includes(p.sec)) order.push(p.sec);
   const parts = []; let cur = null;
   const flush = () => { if (cur && cur.photos.length) parts.push(cur); cur = null; };
   for (const sid of order) {
-    const ph = S.photos.filter(p => p.sec === sid).sort((a, b) => a.num - b.num); if (!ph.length) continue;
+    const ph = S.photos.filter(p => p.sec === sid).sort(photoCmp); if (!ph.length) continue;
     const s = secById(sid); const title = s ? s.short || s.title : sid;
     const sz = ph.reduce((a, p) => a + photoBuf(p).byteLength, 0);
     if (sz > cap) { // one section bigger than a part: split it
@@ -2239,9 +2259,9 @@ function exportParts(i) {
   return parts;
 }
 function buildPart(i, part, n, of) {
-  const meta = { app: 'vi-notes', version: 2, part: { n, of, sections: part.secs }, inspection: i, photos: part.photos.map(p => ({ id: p.id, num: p.num, sec: p.sec, field: p.field, ts: p.ts, caption: p.caption, file: PHOTO_FILE(p), origName: p.origName })) };
+  const meta = { app: 'vi-notes', version: 2, part: { n, of, sections: part.secs }, inspection: i, photos: part.photos.map(p => ({ id: p.id, num: p.num, sec: p.sec, field: p.field, ts: p.ts, caption: p.caption, file: PHOTO_FILE(p), origName: p.origName, ...(isNamed(p) ? { name: p.name, fileTime: p.fileTime || '' } : {}) })) };
   const entries = [{ name: 'inspection.json', data: new TextEncoder().encode(JSON.stringify(meta, null, 1)) }];
-  for (const p of part.photos) entries.push({ name: PHOTO_FILE(p), data: new Uint8Array(photoBuf(p)) });
+  for (const p of part.photos) entries.push({ name: PHOTO_FILE(p), data: new Uint8Array(photoBuf(p)), date: p.ts });
   const c = i.data.case || {}; const base = ((c.case || 'inspection').replace(/[^\w\- ]+/g, '').trim() || 'inspection') + '_' + (c.vi_date || today());
   return new File([zipStore(entries)], base + (of > 1 ? `_part${n}of${of}` : '') + '.zip', { type: 'application/zip' });
 }
@@ -2251,7 +2271,7 @@ function exportZip() {
   const rows = parts.map((p, k) => `<button class="btn exp-part" data-k="${k}" style="display:block;width:100%;text-align:left;margin-top:8px"><b>Part ${k + 1} of ${of}</b> — ${esc(p.secs.join(', '))}<br><span class="hint">${p.photos.length} photos · ${fmtMB(p.size)}</span></button>`).join('');
   const total = parts.reduce((a, p) => a + p.size, 0);
   const allBtn = of > 1 ? `<div class="row" style="margin-top:12px"><button class="btn primary" id="expAll">Export all ${of} files (${fmtMB(total)})</button></div><div class="hint" id="expAllNote" style="margin-top:6px">${share ? 'Packages every part, then one more tap saves them all to the same place. If the iPad runs short of memory, save the parts one at a time below.' : 'Downloads every part in turn. If the browser asks to allow multiple downloads, choose Allow.'}</div>` : '';
-  modal(`<h3>Export — ${of} ${of === 1 ? 'file' : 'files'} <button class="btn sm" data-close>Done</button></h3><div class="hint">${S.photos.length} photos, full resolution, grouped by section. ${share ? 'Tap each part and choose Save to Files (or AirDrop / Mail).' : 'Click each part to download it.'} Import any part on the other device; they merge into one inspection.</div>${allBtn}${rows}`, (box, close) => {
+  modal(`<h3>Export — ${of} ${of === 1 ? 'file' : 'files'} <button class="btn sm" data-close>Done</button></h3><div class="hint">${refPhotos().length} iPad photos at full resolution in photos/ (file date = time taken)${namedPhotos().length ? ', plus ' + namedPhotos().length + ' named photos as reduced copies' : ''}, grouped by section. ${share ? 'Tap each part and choose Save to Files (or AirDrop / Mail).' : 'Click each part to download it.'} Import any part on the other device; they merge into one inspection.</div>${allBtn}${rows}`, (box, close) => {
     const btns = [...box.querySelectorAll('.exp-part')]; const all = box.querySelector('#expAll'); const note = box.querySelector('#expAllNote');
     const mark = k => { const b = btns[k]; done.add(k); b.disabled = false; b.style.opacity = .55; b.firstElementChild.textContent = `✓ Part ${k + 1} of ${of}`; if (done.size === of) { toast('All parts saved'); close(); } };
     const build = k => buildPart(i, parts[k], k + 1, of);
@@ -2299,7 +2319,7 @@ $('#impInput').onchange = async e => {
     }
     if (!exists || !part || new Date(insp.updated || 0) >= new Date(exists.updated || 0)) await DB.put('insp', insp);
     let n = 0;
-    for (const pm of meta.photos || []) { const data = files[pm.file]; if (!data) continue; const blob = new Blob([data], { type: 'image/jpeg' }); const im = await loadImg(blob); const p = { id: pm.id, inspId: insp.id, sec: pm.sec, field: pm.field, num: pm.num, ts: pm.ts, caption: pm.caption || '', thumb: scale(im, 320, .7), repBuf: await blobToBuf(await scale(im, 1600, .82, true)), origBuf: data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), origType: 'image/jpeg', origName: pm.origName || '' }; await DB.put('photos', p); n++; }
+    for (const pm of meta.photos || []) { const data = files[pm.file]; if (!data) continue; const blob = new Blob([data], { type: 'image/jpeg' }); const im = await loadImg(blob); const raw = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength); const p = pm.name ? { id: pm.id, inspId: insp.id, sec: pm.sec, field: pm.field, num: 0, name: pm.name, fileTime: pm.fileTime || '', ts: pm.ts, caption: pm.caption || '', thumb: scale(im, 320, .7), repBuf: raw, origType: 'image/jpeg', origName: pm.origName || '' } : { id: pm.id, inspId: insp.id, sec: pm.sec, field: pm.field, num: pm.num, ts: pm.ts, caption: pm.caption || '', thumb: scale(im, 320, .7), repBuf: await blobToBuf(await scale(im, 1600, .82, true)), origBuf: raw, origType: 'image/jpeg', origName: pm.origName || '' }; await DB.put('photos', p); n++; }
     S.insp = null; toast(part && part.of > 1 ? `Imported part ${part.n} of ${part.of} (${n} photos)` : 'Imported'); location.hash = '#/i/' + insp.id; route();
   } catch (err) { console.error(err); alert('Import failed: ' + err.message); }
 };
@@ -2314,7 +2334,7 @@ const PDF = (() => {
   const PW = 612, PH = 792, M = 40, CW = PW - 2 * M, FOOT = 770, BOTTOM = PH - 48;
   const NAVY = [31, 58, 95], LINK = [47, 93, 143], GRAY = [55, 65, 81], LGRAY = [209, 213, 219], ORANGE = [146, 64, 14];
   const LBLW = 0.4; // label share of a column
-  let doc, y, page, links, flinks, secPage, appPos, urlsCache;
+  let doc, y, page;
 
   function newPage() { doc.addPage(); page++; y = M; }
   function ensure(h) { if (y + h > BOTTOM) newPage(); }
@@ -2323,7 +2343,7 @@ const PDF = (() => {
   function textBlock(txt, x, w, size, style, color) { font(style || 'normal', size, color); const ls = lines(txt, w); const lh = size * 1.25; ls.forEach((l, i) => doc.text(l, x, y + i * lh, { baseline: 'top' })); return ls.length * lh; }
   function measure(txt, w, size) { doc.setFontSize(size); return lines(txt, w).length * size * 1.25; }
 
-  function h2(title, id, need) { ensure(40 + (need || 0)); if (y > M) y += 10; doc.setFillColor(...NAVY); doc.rect(M, y, CW, 20, 'F'); font('bold', 12, [255, 255, 255]); doc.text(title, M + 8, y + 4.5, { baseline: 'top' }); if (id) secPage[id] = { page, top: y }; y += 28; }
+  function h2(title, id, need) { ensure(40 + (need || 0)); if (y > M) y += 10; doc.setFillColor(...NAVY); doc.rect(M, y, CW, 20, 'F'); font('bold', 12, [255, 255, 255]); doc.text(title, M + 8, y + 4.5, { baseline: 'top' }); y += 28; }
   function h3(title, na, need) { ensure(30 + (need || 0)); y += 6; font('bold', 10, NAVY); doc.text(title, M, y, { baseline: 'top' }); if (na) { const w = doc.getTextWidth(title); font('normal', 7.5, ORANGE); doc.text('NOT APPLICABLE / NOT EVALUATED', M + w + 8, y + 2, { baseline: 'top' }); } y += 13; doc.setDrawColor(...NAVY); doc.setLineWidth(1); doc.line(M, y, M + CW, y); y += 5; }
 
   // value -> display string (or special)
@@ -2406,25 +2426,20 @@ const PDF = (() => {
   }
 
   // inline thumbnails
-  const TH = 88; const phRow = opts => TH + (opts.fileLinks ? 27 : 18); // height of one row of thumbnails
+  const TH = 88; const phRow = () => TH + 18; // height of one row of thumbnails
   function inlinePhotos(ps, opts, x0, per, noBreak) {
     if (!ps.length) return;
     x0 = x0 == null ? M : x0; per = per || 4;
     const tw = 118, th = TH, gap = 8; let i = 0;
     while (i < ps.length) {
-      if (!noBreak) ensure(th + (opts.fileLinks ? 33 : 24));
+      if (!noBreak) ensure(th + 24);
       for (let k = 0; k < per && i < ps.length; k++, i++) {
         const p = ps[i]; const x = x0 + k * (tw + gap);
-        const d = drawImage(p.thumb, x, y, tw, th);
-        font('normal', 7.5, opts.appendix ? LINK : [0, 0, 0]); const cap = `Photo ${p.num}${opts.appendix ? ' ↗' : ''}${p.caption ? ' — ' + p.caption : ''}`;
+        drawImage(p.thumb, x, y, tw, th);
+        font('normal', 7.5, [0, 0, 0]); const cap = plabel(p) + (p.caption ? ' — ' + p.caption : ''); /* named photo: its file name; iPad photo: "Photo N" */
         doc.text(lines(cap, tw)[0], x, y + th + 3, { baseline: 'top' });
-        if (opts.appendix) links.push({ page, x, y, w: tw, h: th + 12, pid: p.id });
-        if (opts.fileLinks) { // package: file name under the photo; thumbnail opens the full-resolution file
-          const fl = PHOTO_FILE(p); font('normal', 7, LINK); doc.text(fl.split('/').pop(), x, y + th + 12.5, { baseline: 'top' });
-          flinks.push({ page, x, y: y + th + 11.5, w: tw, h: 10, url: fl }); if (!opts.appendix) flinks.push({ page, x, y, w: tw, h: th + 11, url: fl });
-        }
       }
-      y += th + (opts.fileLinks ? 27 : 18);
+      y += th + 18;
     }
   }
   function drawImage(src, x, y0, bw, bh) { // contain-fit into box, returns drawn rect
@@ -2434,12 +2449,8 @@ const PDF = (() => {
     return { x: ox, y: oy, w, h };
   }
 
-  async function midImage(p, maxPx) { // rescale rep to a sensible size for the PDF
-    try { const im = await loadImg(p.rep); return scale(im, maxPx, .8); } catch (e) { return p.thumb; }
-  }
-
   async function build(insp, photos, opts, progress) {
-    doc = new jspdf.jsPDF({ unit: 'pt', format: 'letter', compress: true }); page = 1; y = M; links = []; flinks = []; secPage = {}; appPos = {};
+    doc = new jspdf.jsPDF({ unit: 'pt', format: 'letter', compress: true }); page = 1; y = M;
     const c = insp.data.case || {}, v = vehicleData(insp), pr = profileById(insp.profile);
     // cover block
     { // company logo top left, document title beside it
@@ -2465,11 +2476,11 @@ const PDF = (() => {
       const items = []; // render plan
       for (const gr of groups) {
         const na = gr.hdr && !!insp.na[sid + '.' + gr.hdr.id];
-        const hp = gr.hdr && inlineOn ? photosFor(sid, gr.hdr.id) : [];
+        const hp = gr.hdr && inlineOn ? printPhotos(sid, gr.hdr.id, opts) : [];
         const rows = [];
         for (const f of gr.fields) {
           if (na && !opts.blank) continue;
-          const val = d[f.id]; const ps = inlineOn ? photosFor(sid, f.id) : [];
+          const val = d[f.id]; const ps = inlineOn ? printPhotos(sid, f.id, opts) : [];
           if (!isFilled(val) && !opts.allFields && !opts.blank && !ps.length) continue;
           rows.push({ f, val, ps });
         }
@@ -2498,54 +2509,9 @@ const PDF = (() => {
         y += 4;
       }
     }
-    // photo log
-    const sorted = photos.slice().sort((a, b) => a.num - b.num);
-    let logRows = [];
-    if (opts.log && sorted.length && !opts.blank) {
-      h2('Photo Log');
-      const cw = [34, 250, 150, CW - 434]; const xs = [M, M + 34, M + 284, M + 434];
-      const head = () => { doc.setFillColor(238, 242, 247); doc.setDrawColor(156, 163, 175); doc.rect(M, y, CW, 14, 'FD'); font('bold', 7.5, GRAY); ['No.', 'Section / Item', 'Caption', 'Time'].forEach((t, i) => doc.text(t, xs[i] + 4, y + 3.5, { baseline: 'top' })); y += 14; };
-      head();
-      for (const p of sorted) {
-        const lbl = photoLabel(p); const rh = Math.max(14, 6 + measure(lbl, cw[1] - 8, 8), 6 + measure(p.caption || '', cw[2] - 8, 8));
-        if (y + rh > BOTTOM) { newPage(); head(); }
-        doc.setDrawColor(156, 163, 175); doc.rect(M, y, CW, rh, 'D');
-        font('bold', 8, NAVY); doc.text(String(p.num), xs[0] + 4, y + 3, { baseline: 'top' });
-        const sy = y; y += 3; textBlock(lbl, xs[1] + 4, cw[1] - 8, 8, 'normal', LINK); y = sy + 3; textBlock(p.caption || '', xs[2] + 4, cw[2] - 8, 8); y = sy + 3; textBlock(new Date(p.ts).toLocaleString(), xs[3] + 4, cw[3] - 8, 7.5); y = sy;
-        logRows.push({ page, y, rh, p });
-        y += rh;
-      }
-    }
-    // appendix
-    if (opts.appendix && sorted.length && !opts.blank) {
-      newPage(); h2('Photographs');
-      const per = opts.per; const cols = per >= 4 ? 2 : 1; const gap = 14; const bw = (CW - (cols - 1) * gap) / cols;
-      const bh = { 1: 600, 2: 300, 4: 275, 6: 172 }[per]; const maxPx = { 1: 1400, 2: 1200, 4: 1000, 6: 800 }[per];
-      let k = 0;
-      for (let i = 0; i < sorted.length; i++) {
-        const p = sorted[i]; if (progress) progress(`Photo ${i + 1} of ${sorted.length}`);
-        const src = await midImage(p, maxPx);
-        if (k % cols === 0) { if (y + bh + 30 > BOTTOM) { newPage(); if (y === M) y += 4; } }
-        const x = M + (k % cols) * (bw + gap); const top = y;
-        drawImage(src, x, top, bw, bh);
-        const s = secById(p.sec); const f = s && fieldOf(s, p.field);
-        font('bold', 9, NAVY); doc.text(`Photo ${p.num}`, x, top + bh + 4, { baseline: 'top' }); const nw = doc.getTextWidth(`Photo ${p.num}`);
-        font('normal', 8.5); const capL = lines(p.caption ? ' — ' + p.caption : '', bw - nw - 2); if (capL[0]) doc.text(capL[0], x + nw, top + bh + 4.5, { baseline: 'top' });
-        const lbl = (s ? s.title : p.sec) + (f ? ' › ' + f.label : ''); const fl = opts.fileLinks ? PHOTO_FILE(p).split('/').pop() : ''; const rsv = fl ? 140 : 90; font('normal', 7.5, LINK); doc.text(lines(lbl, bw - rsv)[0], x, top + bh + 15, { baseline: 'top' });
-        font('normal', 7.5, [107, 114, 128]); const tsT = new Date(p.ts).toLocaleString(); doc.text(tsT, x + bw, top + bh + 15, { baseline: 'top', align: 'right' });
-        if (fl) { const tw = doc.getTextWidth(tsT + '  '); font('normal', 7.5, LINK); doc.text(fl, x + bw - tw, top + bh + 15, { baseline: 'top', align: 'right' }); }
-        appPos[p.id] = { page, top, x, w: bw, h: bh, rsv, lblY: top + bh + 15, sec: p.sec, file: fl ? PHOTO_FILE(p) : '' };
-        k++; if (k % cols === 0) y = top + bh + 30; else if (i === sorted.length - 1) y = top + bh + 30;
-      }
-    }
     // footer
     const N = doc.getNumberOfPages();
     for (let p = 1; p <= N; p++) { doc.setPage(p); font('normal', 7.5, [107, 114, 128]); doc.setDrawColor(...LGRAY); doc.setLineWidth(.5); doc.line(M, FOOT - 5, M + CW, FOOT - 5); doc.text(BRAND.footer, M, FOOT, { baseline: 'top' }); doc.text(`${c.case || 'Inspection'} — ${pr.doc}`, M + CW / 2, FOOT, { baseline: 'top', align: 'center' }); doc.text(`Page ${p} of ${N}`, M + CW, FOOT, { baseline: 'top', align: 'right' }); }
-    // links: inline -> appendix, appendix label -> section, log -> both
-    for (const l of links) { const a = appPos[l.pid]; if (!a) continue; doc.setPage(l.page); doc.link(l.x, l.y, l.w, l.h, { pageNumber: a.page, top: a.top }); }
-    for (const pid in appPos) { const a = appPos[pid]; doc.setPage(a.page); if (a.file) { doc.link(a.x, a.top, a.w, a.h, { url: a.file }); doc.link(a.x + a.w - a.rsv, a.lblY - 1, a.rsv, 10, { url: a.file }); } const sp = secPage[a.sec]; if (!sp) continue; doc.link(a.x, a.lblY - 1, a.w - a.rsv, 10, { pageNumber: sp.page, top: sp.top }); }
-    for (const l of flinks) { doc.setPage(l.page); doc.link(l.x, l.y, l.w, l.h, { url: l.url }); }
-    for (const r of logRows) { doc.setPage(r.page); const a = appPos[r.p.id]; if (a) doc.link(M, r.y, 34, r.rh, { pageNumber: a.page, top: a.top }); else if (opts.fileLinks) doc.link(M, r.y, 34, r.rh, { url: PHOTO_FILE(r.p) }); const sp = secPage[r.p.sec]; if (sp) doc.link(M + 34, r.y, 250, r.rh, { pageNumber: sp.page, top: sp.top }); }
     doc.setPage(1);
     return doc.output('blob');
   }
@@ -2555,52 +2521,11 @@ const PDF = (() => {
 async function savePdf(opts) {
   const i = S.insp; const c = i.data.case || {};
   const name = pkgName(i) + (opts.blank ? '_blank' : '') + '.pdf';
-  if (!opts.blank && S.photos.length) { const st = photoNumState(); if (st.gaps || st.ooo) { if (await askRenumber(st)) await renumberForSave(); } }
   const btn = $('#btnPrint'); if (btn) { btn.disabled = true; btn.textContent = 'Building…'; }
   try {
     const blob = await PDF.build(i, S.photos, opts, m => { if (btn) btn.textContent = m; });
     await deliverFile(new File([blob], name, { type: 'application/pdf' }), opts.blank ? 'Blank form' : 'PDF');
   } catch (e) { console.error(e); alert('PDF failed: ' + (e.message || e)); }
   finally { if (btn) { btn.disabled = false; btn.textContent = 'Save PDF'; } }
-}
-
-/* Report package: one folder named like 2026-11-04-Subject-VI-RAM-1500-Houston-TX-RC holding the PDF and
-   photos/P###.jpg (full resolution). Each photo in the PDF is labelled with its photo number only (no file
-   names or links since 11/30); P### in photos/ and photo-log.csv carry the same number. The name is built from
-   the Case section and can be edited before saving. The large-photo appendix follows the report option.
-   photo-log.csv in the folder lists every photo with its section, item, caption and recorded time. */
-async function savePackage(opts) {
-  const i = S.insp;
-  const st = photoNumState(); const fix = S.photos.length && (st.gaps || st.ooo);
-  const ans = await askName(pkgName(i), 'Save package', 'Folder name — built from the date, Subject box, vehicle, city / state and engineers. Edit it here if it is not right.', fix ? `Renumber photos 1–${st.n} in report order first (the numbers ${renumNote(st)})` : '');
-  const base = fix ? ans.name : ans;
-  const o = { ...opts, blank: false, fileLinks: false }; /* 11/30: package PDF shows photo numbers only, no file names or links */
-  const btn = $('#btnPkg'); const say = m => { if (btn) btn.textContent = m; };
-  let root = null; // folder picker first: it must run straight after the tap, and renumbering a large set takes a while
-  if (window.showDirectoryPicker) { try { root = await window.showDirectoryPicker({ mode: 'readwrite' }); } catch (e) { if (e.name === 'AbortError') return; root = null; } }
-  if (btn) btn.disabled = true;
-  let photos = [];
-  try {
-    if (fix && ans.ticked) { say('Renumbering…'); await renumberForSave(); }
-    photos = S.photos.slice().sort((a, b) => a.num - b.num);
-    say('Building PDF…'); const blob = await PDF.build(i, S.photos, o, say);
-    if (root) {
-      let name = base, k = 1;
-      for (;;) { try { await root.getDirectoryHandle(name); k++; name = base + ' (' + k + ')'; } catch (e) { break; } }
-      const dir = await root.getDirectoryHandle(name, { create: true }); const pdir = await dir.getDirectoryHandle('photos', { create: true });
-      const put = async (d, n, data) => { const fh = await d.getFileHandle(n, { create: true }); const w = await fh.createWritable(); await w.write(data); await w.close(); };
-      await put(dir, base + '.pdf', blob); await put(dir, 'photo-log.csv', photoLogCsv(photos));
-      for (let k2 = 0; k2 < photos.length; k2++) { say(`Photo ${k2 + 1} of ${photos.length}`); await put(pdir, PHOTO_FILE(photos[k2]).split('/').pop(), photoBuf(photos[k2])); }
-      toast('Saved folder ' + name); modal(`<h3>Package saved <button class="btn sm" data-close>Done</button></h3><div class="hint">Folder <b>${esc(name)}</b> in ${esc(root.name)}: ${esc(base)}.pdf, photo-log.csv and photos/ (${photos.length} files). Photo N in the PDF is P00N in photos/.</div>`);
-    } else {
-      const total = photos.reduce((a, p) => a + photoBuf(p).byteLength, 0);
-      if (total > 400 * 1048576 && !confirm('This package is about ' + fmtMB(total) + ' and has to be built in memory as one zip on this device. It may fail on an iPad — a desktop browser (Edge/Chrome) saves straight to a folder instead. Try anyway?')) return;
-      say('Packaging…'); const entries = [{ name: base + '/' + base + '.pdf', data: new Uint8Array(await blob.arrayBuffer()) }];
-      entries.push({ name: base + '/photo-log.csv', data: photoLogCsv(photos) });
-      for (const p of photos) entries.push({ name: base + '/' + PHOTO_FILE(p), data: new Uint8Array(photoBuf(p)) });
-      await deliverFile(new File([zipStore(entries)], base + '.zip', { type: 'application/zip' }), 'Package');
-    }
-  } catch (e) { console.error(e); alert('Could not save the package: ' + (e.message || e)); }
-  finally { if (btn) { btn.disabled = false; btn.textContent = 'Save package'; } }
 }
 </script></body></html>
