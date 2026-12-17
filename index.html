@@ -210,6 +210,30 @@ table.tbl .del{width:36px;height:40px;border:0;background:none;color:var(--muted
   .rp h2#appendix{break-before:page;page-break-before:always}
   .rp th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* v26 roll photos panel */
+#rolls{width:420px;flex:none;background:var(--panel);border-left:1px solid var(--line2);position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;padding:12px 12px 90px}
+#rolls.hidden{display:none}
+body.rolls-open .bottombar{right:420px}
+.rl-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}.rl-head b{font-size:17px;flex:1}
+.rl-sum{font-size:13px;color:var(--muted);margin-bottom:8px}
+.rl-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+#rolls .btn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.rl-rh{display:flex;width:100%;text-align:left;gap:8px;align-items:baseline;background:#f3f5f8;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;margin-top:8px;font-weight:600;font-size:14px;color:inherit}
+.rl-rh span{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted);white-space:nowrap}
+.rl-rh.done span{color:#1a7f37;font-weight:600}
+.rl-act{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.rl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.rl-t{position:relative;border:2px solid transparent;border-radius:8px;padding:2px;cursor:pointer;background:#fff}
+.rl-t img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#e6e9ee;display:block}
+.rl-t .rl-n{display:block;font-size:11px;line-height:1.2;word-break:break-word;margin-top:2px}
+.rl-t.sel{border-color:var(--accent);background:#e0f2f4}
+.rl-t.st-skip img{opacity:.35}
+.rl-t.st-skip .rl-n{text-decoration:line-through;color:var(--muted)}
+.rl-b{position:absolute;right:6px;top:6px;min-width:22px;height:22px;border-radius:11px;border:0;background:var(--accent);color:#fff;font-size:12px;font-weight:700;padding:0 6px;cursor:pointer}
+.rl-v{position:absolute;left:6px;top:6px;width:24px;height:22px;border-radius:6px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:0;cursor:pointer}
+.rl-selbar{position:fixed;right:0;bottom:0;width:420px;background:var(--panel);border-top:1px solid var(--line2);border-left:1px solid var(--line2);padding:10px 12px;z-index:16;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.addhere{display:none;align-items:center;height:34px;padding:0 12px;border-radius:20px;border:0;background:var(--accent);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;flex:none;margin-left:6px;cursor:pointer}
+body.picking .addhere{display:inline-flex}
 </style>
 </head>
 <body>
@@ -1735,7 +1759,7 @@ function headingFor(sec, f) { // id of nearest preceding heading (for N/A groupi
 }
 /* Company branding on the report. logo = YAGroupLogo.png (in this folder) as a data URL; to change it, replace
    the base64 below. footer is the left-hand footer text on every PDF page. */
-const BUILD = 'v25 · 2026-12-17'; /* shown in the top bar; keep in step with the cache name in sw.js */
+const BUILD = 'v26 · 2026-12-17'; /* shown in the top bar; keep in step with the cache name in sw.js */
 document.getElementById('bld').textContent = BUILD;
 const BRAND = { footer: 'YA Group', logo: 'data:image/png;base64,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' };
 function brandLogoHtml() { return BRAND.logo ? `<img src="${BRAND.logo}" alt="YA Group" style="float:left;height:58px;margin:0 16px 10px 0">` : ''; }
@@ -1776,6 +1800,7 @@ async function route() {
 
 /* ===================== inspection list ===================== */
 async function renderList() {
+  rollsSync();
   $('#btnBack').classList.add('hidden');
   $('#ttl').textContent = 'VI Notes'; $('#sub').textContent = 'Vehicle & Scene Inspection';
   $('#topActs').innerHTML = '<button class="tb" id="btnImport">Import</button>';
@@ -1808,8 +1833,10 @@ function renderInsp() {
   const i = S.insp; $('#side').classList.remove('hidden');
   $('#btnBack').classList.remove('hidden'); $('#btnBack').onclick = () => { location.hash = '#/'; };
   $('#ttl').textContent = inspTitle(i); $('#sub').textContent = fmtDate((i.data.case || {}).vi_date);
-  $('#topActs').innerHTML = '<button class="tb" id="btnExport">Export</button><button class="tb" id="btnReport">Report</button>';
+  $('#topActs').innerHTML = (TOUCH_DEVICE ? '' : '<button class="tb" id="btnRolls">Roll photos</button>') + '<button class="tb" id="btnExport">Export</button><button class="tb" id="btnReport">Report</button>';
   $('#btnReport').onclick = () => { location.hash = '#/r/' + i.id; };
+  if ($('#btnRolls')) $('#btnRolls').onclick = () => { RF.open = !RF.open; rollsSync(); };
+  rollsSync();
   $('#btnExport').onclick = exportZip;
   renderSide(); renderSection();
 }
@@ -1873,10 +1900,11 @@ const namedPhotos = () => S.photos.filter(isNamed);
 const refPhotos = () => S.photos.filter(p => !isNamed(p));
 function photosFor(sid, fid) { return S.photos.filter(p => p.sec === sid && p.field === fid).sort(photoCmp); }
 function printPhotos(sid, fid, opts) { const ps = photosFor(sid, fid); return opts && opts.refs ? ps : ps.filter(isNamed); }
-function camBtn(sid, fid) { const n = photosFor(sid, fid).length; return `<button class="cam ${n ? 'has' : ''}" data-cam="${fid}" type="button">${CAM_SVG}${n ? `<span class="n">${n}</span>` : ''}</button>`; }
+function camBtn(sid, fid) { const n = photosFor(sid, fid).length; return `<button class="cam ${n ? 'has' : ''}" data-cam="${fid}" type="button">${CAM_SVG}${n ? `<span class="n">${n}</span>` : ''}</button><button class="addhere" data-add="${fid}" type="button">Add here</button>`; }
 function thumbs(sid, fid) { const ps = photosFor(sid, fid); if (!ps.length) return ''; const hasNamed = S.photos.some(isNamed); return `<div class="thumbs">${ps.map(p => `<div class="th ${isNamed(p) ? 'nm' : hasNamed ? 'ref' : ''}" data-ph="${p.id}" title="${esc(plabel(p))}"><img src="${p.thumb}" alt="">${isNamed(p) ? `<span>${esc(p.name)}</span>` : `<b>${p.num}</b>`}</div>`).join('')}</div>`; }
 
-function renderSection() {
+function renderSection() { renderSectionMain(); if (RF.open && document.getElementById('rolls')) renderRolls(); }
+function renderSectionMain() {
   if (S.sec === '__photos') return renderPhotoLog();
   const i = S.insp; const sec = secById(S.sec); if (!sec) return;
   const d = i.data[sec.id] = i.data[sec.id] || {};
@@ -1938,6 +1966,7 @@ function bindSection(sec, d) {
     const t = e.target;
     if (t.id === 'prevSec' || t.id === 'nextSec') { const idx = i.enabled.indexOf(S.sec); const n = i.enabled[idx + (t.id === 'nextSec' ? 1 : -1)]; if (n) { S.sec = n; history.replaceState(null, '', '#/i/' + i.id + '/' + n); renderSide(); renderSection(); window.scrollTo(0, 0); } else if (t.id === 'nextSec') { S.sec = '__photos'; renderSide(); renderSection(); } return; }
     if (t.id === 'btnVin') return decodeVin(d);
+    const ah = t.closest('[data-add]'); if (ah) return rollAddTo(sec.id, ah.dataset.add);
     const cam = t.closest('[data-cam]'); if (cam) return startPhoto(sec.id, cam.dataset.cam);
     const th = t.closest('[data-ph]'); if (th) return photoModal(th.dataset.ph);
     const na = t.closest('[data-na]'); if (na) { const k = sec.id + '.' + na.dataset.na; i.na[k] = !i.na[k]; save(); renderSection(); renderSide(); return; }
@@ -2065,8 +2094,9 @@ function movePhoto(p) {
    renamed, moved, written or deleted. Low Res and Ron folders are skipped. */
 const hexOf = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 async function sha256(buf) { return hexOf(await crypto.subtle.digest('SHA-256', buf)); }
-const SKIP_DIR = n => /low[\s_-]*res/i.test(n) || /^ron$/i.test(String(n).trim());
-const rollOf = dirs => { for (let k = dirs.length - 1; k >= 0; k--) if (!/^high[\s_-]*res$/i.test(String(dirs[k]).trim())) return dirs[k]; return ''; };
+const LOW_DIR = n => /low[\s_-]*res/i.test(n);
+const RON_DIR = n => /^ron$/i.test(String(n).trim());
+const rollOf = dirs => { for (let k = dirs.length - 1; k >= 0; k--) if (!/^(high|low)[\s_-]*res$/i.test(String(dirs[k]).trim())) return dirs[k]; return ''; };
 function progressBox(title) {
   const st = { cancelled: false, open: true };
   modal(`<h3>${title} <button class="btn sm" id="pgCancel">Cancel</button></h3><div id="pgText" style="font-size:15px;margin:6px 0 4px">Starting…</div><div class="hint">The folder is only read. Nothing in it is changed.</div>`, box => { box.querySelector('#pgCancel').onclick = () => { st.cancelled = true; box.querySelector('#pgText').textContent = 'Stopping…'; }; });
@@ -2074,11 +2104,11 @@ function progressBox(title) {
   st.close = () => { if (document.getElementById('pgText')) $('#modalHost').innerHTML = ''; st.open = false; };
   return st;
 }
-async function walkDir(handle, dirs, out, pg) {
+async function walkDir(handle, dirs, out, pg, low) {
   for await (const [name, h] of handle.entries()) {
     if (pg.cancelled) return;
-    if (h.kind === 'directory') { if (!SKIP_DIR(name)) await walkDir(h, dirs.concat(name), out, pg); }
-    else if (IMG_EXT.test(name)) { out.push({ name, dirs, get: () => h.getFile() }); if (out.length % 25 === 0) pg.set(`Reading the folder… ${out.length} photos found`); }
+    if (h.kind === 'directory') { if (!RON_DIR(name)) await walkDir(h, dirs.concat(name), out, pg, low || LOW_DIR(name)); }
+    else if (IMG_EXT.test(name)) { out.push({ name, dirs, low: !!low, get: () => h.getFile() }); if (out.length % 25 === 0) pg.set(`Reading the folder… ${out.length} files found`); }
   }
 }
 /* Returns { top, list:[{name, dirs, get()}] } or null when the picker was cancelled. Edge/Chrome use the folder picker; other
@@ -2093,7 +2123,7 @@ async function pickFolder() {
     inp.addEventListener('cancel', () => { inp.remove(); res(null); });
     inp.addEventListener('change', () => {
       const list = []; let top = '';
-      for (const f of inp.files) { const parts = (f.webkitRelativePath || f.name).split('/'); top = top || (parts.length > 1 ? parts[0] : ''); const dirs = parts.slice(0, -1); if (dirs.slice(1).some(SKIP_DIR) || !IMG_EXT.test(f.name)) continue; list.push({ name: f.name, dirs, get: () => Promise.resolve(f) }); }
+      for (const f of inp.files) { const parts = (f.webkitRelativePath || f.name).split('/'); top = top || (parts.length > 1 ? parts[0] : ''); const dirs = parts.slice(0, -1); if (dirs.slice(1).some(RON_DIR) || !IMG_EXT.test(f.name)) continue; list.push({ name: f.name, dirs, low: dirs.slice(1).some(LOW_DIR), get: () => Promise.resolve(f) }); }
       inp.remove(); res({ top, list });
     });
     inp.click();
@@ -2109,9 +2139,11 @@ async function matchFolder() {
   if (!pick) return;
   matchBusy = true; const pg = progressBox('Match photo folder'); let res = null;
   try {
-    let list = pick.list;
-    if (!list) { list = []; pg.set('Reading the folder…'); await walkDir(pick.handle, [pick.top], list, pg); }
+    let raw = pick.list;
+    if (!raw) { raw = []; pg.set('Reading the folder…'); await walkDir(pick.handle, [pick.top], raw, pg, false); }
     if (pg.cancelled) return;
+    setRollFolder(pick, raw); /* the Roll photos panel can use the same folder without picking it again */
+    const list = raw.filter(e => !e.low);
     const bySize = new Map(); for (const p of cands) { const k = p.origBuf.byteLength; if (!bySize.has(k)) bySize.set(k, []); bySize.get(k).push(p); }
     /* 1. file sizes: only a file the same size as an iPad photo can be that photo, so only those are read in full */
     const same = [];
@@ -2171,6 +2203,123 @@ function renderPhotoLog() {
   $('#main').innerHTML = h + '</div>';
   $('#main').onclick = e => { if (e.target.closest('#btnMatch')) return matchFolder(); if (e.target.closest('#btnClrRef')) return clearRefPhotos(); const th = e.target.closest('[data-ph]'); if (th) photoModal(th.dataset.ph); };
   $('#main').oninput = null;
+}
+/* ---------- roll photos panel (v26) ----------
+   A side panel (PC only) that lists the case roll folders as thumbnails, so photos are added to items by ticking them and pressing
+   "Add here" on the item, in place of dragging from Explorer. Each thumbnail shows how many items it is on. A photo that is on no item
+   can be marked skipped ("looked at, not needed"); a roll is finished when nothing in it is left to review.
+   Thumbnails come from the Low Res copy when the roll has one; the photo added to an item is read from High Res. The folder is only read.
+   Use counts go by file name (p.name), which is what a named photo carries. Skips are kept in insp.rollSkip, keyed by lower-case name. */
+const RF = { inspId: null, top: '', handle: null, entries: [], open: false, filter: 'review', sel: new Set(), openRolls: new Set(), thumbs: new Map() };
+function setRollFolder(pick, raw) {
+  const m = new Map();
+  for (const e of raw) { const roll = rollOf(e.dirs); const nm = baseName(e.name); const k = roll + '\\' + nm.toLowerCase(); let x = m.get(k); if (!x) m.set(k, x = { key: k, roll, name: nm }); if (e.low) x.lo = e; else { x.hi = e; x.path = e.dirs.concat(e.name).join('\\'); } }
+  RF.entries = [...m.values()].filter(x => x.hi).sort((a, b) => nameCmp(a.roll, b.roll) || nameCmp(a.name, b.name));
+  if (RF.inspId !== S.insp.id || RF.top !== pick.top) { RF.openRolls = new Set(); RF.thumbs = new Map(); }
+  RF.top = pick.top; RF.handle = pick.handle || null; RF.inspId = S.insp.id; RF.sel = new Set();
+}
+const rollUses = () => { const m = new Map(); for (const p of S.photos) if (p.name) { const k = p.name.toLowerCase(); m.set(k, (m.get(k) || 0) + 1); } return m; };
+const rollState = (x, uses) => uses.get(x.name.toLowerCase()) ? 'used' : (S.insp.rollSkip || {})[x.name.toLowerCase()] ? 'skip' : 'review';
+const rollCount = (list, uses) => { const c = { used: 0, skip: 0, review: 0 }; for (const x of list) c[rollState(x, uses)]++; return c; };
+const rollCountText = c => `${c.used} used · ${c.skip} skipped · ${c.review} to review`;
+function rollsSync() {
+  let el = document.getElementById('rolls');
+  if (S.insp && RF.inspId && RF.inspId !== S.insp.id) { RF.inspId = null; RF.entries = []; RF.handle = null; RF.sel = new Set(); RF.open = false; }
+  const show = !!(RF.open && S.insp);
+  if (!el) { if (!show) { document.body.classList.remove('rolls-open', 'picking'); return; } el = document.createElement('aside'); el.id = 'rolls'; $('#app').appendChild(el); el.onclick = rollsClick; }
+  el.classList.toggle('hidden', !show); document.body.classList.toggle('rolls-open', show);
+  if (show) renderRolls(); else document.body.classList.remove('picking');
+}
+async function rollsLoad(reuse) {
+  let pick;
+  if (reuse && RF.handle) pick = { top: RF.top, handle: RF.handle };
+  else { try { pick = await pickFolder(); } catch (e) { console.error(e); return alert('The folder could not be opened (' + (e.message || e.name) + ').'); } }
+  if (!pick) return;
+  const insp = S.insp; const pg = progressBox('Roll photos'); let raw = pick.list;
+  try { if (!raw) { raw = []; pg.set('Reading the folder…'); await walkDir(pick.handle, [pick.top], raw, pg, false); } }
+  catch (e) { console.error(e); pg.close(); return alert('The folder could not be read (' + (e.message || e.name) + ').'); }
+  const stop = pg.cancelled; pg.close(); if (stop || S.insp !== insp) return;
+  setRollFolder(pick, raw);
+  if (!RF.openRolls.size) { const uses = rollUses(); const first = RF.entries.find(x => rollState(x, uses) === 'review') || RF.entries[0]; if (first) RF.openRolls.add(first.roll); }
+  RF.open = true; rollsSync();
+  if (!RF.entries.length) toast('No photos found in that folder');
+}
+function renderRolls() {
+  const el = document.getElementById('rolls'); if (!el || !S.insp) return; const top = el.scrollTop;
+  if (!RF.entries.length || RF.inspId !== S.insp.id) {
+    el.innerHTML = `<div class="rl-head"><b>Roll photos</b><button class="btn sm" id="rlClose">Close</button></div><div class="hint" style="font-size:14px;margin:8px 0 12px">Pick the case Pics folder to see every roll here. Tick photos, then press <b>Add here</b> on the item they belong to. The folder is only read; Ron folders are skipped and Low Res copies are used for the thumbnails.</div><button class="btn primary" id="rlPick">Pick the Pics folder…</button>`;
+    document.body.classList.remove('picking'); return;
+  }
+  const uses = rollUses(); const tot = rollCount(RF.entries, uses); const rolls = []; for (const x of RF.entries) { let r = rolls[rolls.length - 1]; if (!r || r.roll !== x.roll) rolls.push(r = { roll: x.roll, list: [] }); r.list.push(x); }
+  const fbtn = (k, t) => `<button class="btn sm ${RF.filter === k ? 'on' : ''}" data-filter="${k}">${t}</button>`;
+  let h = `<div class="rl-head"><b>Roll photos</b><button class="btn sm" id="rlRefresh" title="Read the folder again">Refresh</button><button class="btn sm" id="rlPick">Folder…</button><button class="btn sm" id="rlClose">Close</button></div><div class="rl-sum" id="rlSum">${esc(RF.top)} — ${RF.entries.length} photos: ${rollCountText(tot)}</div><div class="rl-tools">${fbtn('review', 'To review')}${fbtn('used', 'Used')}${fbtn('skip', 'Skipped')}${fbtn('all', 'All')}</div>`;
+  for (const r of rolls) {
+    const c = rollCount(r.list, uses); const open = RF.openRolls.has(r.roll); const show = r.list.filter(x => RF.filter === 'all' || rollState(x, uses) === RF.filter);
+    h += `<button class="rl-rh ${c.review ? '' : 'done'}" data-roll="${esc(r.roll)}">${open ? '▾' : '▸'} ${esc(r.roll)}<span>${rollCountText(c)}</span></button>`;
+    if (!open) continue;
+    h += `<div class="rl-act">${c.review ? `<button class="btn sm" data-skiprest="${esc(r.roll)}">Skip the rest (${c.review})</button>` : ''}${c.skip && RF.filter !== 'review' && RF.filter !== 'used' ? `<button class="btn sm" data-unskipall="${esc(r.roll)}">Un-skip all (${c.skip})</button>` : ''}${show.length ? `<button class="btn sm" data-selall="${esc(r.roll)}">Select shown</button>` : ''}</div>`;
+    if (!show.length) { h += `<div class="hint" style="margin:4px 2px 8px">${RF.filter === 'review' ? 'Nothing left to review in this roll.' : 'None.'}</div>`; continue; }
+    h += '<div class="rl-grid">' + show.map(x => { const st = rollState(x, uses); const n = uses.get(x.name.toLowerCase()) || 0; const t = RF.thumbs.get(x.key); return `<div class="rl-t st-${st} ${RF.sel.has(x.key) ? 'sel' : ''}" data-k="${esc(x.key)}" title="${esc(x.name)}"><img ${t ? `src="${t}"` : ''} alt=""><span class="rl-n">${esc(x.name)}</span>${n ? `<button class="rl-b" data-uses="${esc(x.key)}" title="On ${n} item${n > 1 ? 's' : ''} - click to list">${n}</button>` : ''}<button class="rl-v" data-view="${esc(x.key)}" title="View larger">⤢</button></div>`; }).join('') + '</div>';
+  }
+  el.innerHTML = h + '<div class="rl-selbar" id="rlSel"></div>'; el.scrollTop = top; rollSelBar(); rollThumbs();
+}
+function rollSelBar() {
+  const bar = document.getElementById('rlSel'); if (!bar) return; const n = RF.sel.size; document.body.classList.toggle('picking', n > 0 && RF.open && S.sec !== '__photos');
+  bar.innerHTML = n ? `<b>${n} selected</b><span class="hint" style="margin:0;flex:1;min-width:120px">${S.sec === '__photos' ? 'Open a section, then press Add here on an item.' : 'Press <b>Add here</b> on the item.'}</span><button class="btn sm" id="rlSkipSel">Skip</button><button class="btn sm" id="rlUnskipSel">Un-skip</button><button class="btn sm" id="rlClear">Clear</button>` : '<span class="hint" style="margin:0">Tick photos, then press Add here on an item. The number on a photo is how many items it is on.</span>';
+}
+/* thumbnails are made as the tiles scroll into view, three at a time, and kept for the session */
+let rollIO = null; const rollQ = []; let rollRun = 0;
+function rollThumbs() {
+  const el = document.getElementById('rolls'); if (rollIO) rollIO.disconnect();
+  rollIO = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { rollIO.unobserve(e.target); const k = e.target.dataset.k; if (!RF.thumbs.has(k) && !rollQ.includes(k)) rollQ.push(k); } rollPump(); }, { root: el, rootMargin: '300px' });
+  el.querySelectorAll('.rl-t').forEach(t => { if (!RF.thumbs.has(t.dataset.k)) rollIO.observe(t); });
+}
+function rollPump() {
+  while (rollRun < 3 && rollQ.length) {
+    const k = rollQ.shift(); const x = RF.entries.find(e => e.key === k); if (!x) continue; rollRun++;
+    (async () => { try { const f = await (x.lo || x.hi).get(); const u = scale(await loadImg(f), 260, .7); RF.thumbs.set(k, u); const im = document.querySelector(`#rolls .rl-t[data-k="${CSS.escape(k)}"] img`); if (im) im.src = u; } catch (e) { console.error(e); } finally { rollRun--; rollPump(); } })();
+  }
+}
+async function rollSetSkip(list, on) {
+  const sk = S.insp.rollSkip = S.insp.rollSkip || {}; for (const x of list) { const k = x.name.toLowerCase(); if (on) sk[k] = 1; else delete sk[k]; }
+  await saveNow(); renderRolls();
+}
+const rollByKey = k => RF.entries.find(x => x.key === k);
+function rollsClick(e) {
+  const t = e.target; const uses = rollUses();
+  if (t.id === 'rlClose') { RF.open = false; return rollsSync(); }
+  if (t.id === 'rlPick') return rollsLoad(false);
+  if (t.id === 'rlRefresh') return rollsLoad(true);
+  if (t.id === 'rlClear') { RF.sel = new Set(); return renderRolls(); }
+  if (t.id === 'rlSkipSel' || t.id === 'rlUnskipSel') { const list = [...RF.sel].map(rollByKey).filter(Boolean); const on = t.id === 'rlSkipSel'; const used = list.filter(x => rollState(x, uses) === 'used').length; RF.sel = new Set(); rollSetSkip(list.filter(x => rollState(x, uses) !== 'used'), on).then(() => { if (on && used) toast(used + ' already on an item - left as used'); }); return; }
+  const f = t.closest('[data-filter]'); if (f) { RF.filter = f.dataset.filter; return renderRolls(); }
+  const v = t.closest('[data-view]'); if (v) return rollView(rollByKey(v.dataset.view));
+  const u = t.closest('[data-uses]'); if (u) return rollUsesModal(rollByKey(u.dataset.uses));
+  const sr = t.closest('[data-skiprest]'); if (sr) return rollSetSkip(RF.entries.filter(x => x.roll === sr.dataset.skiprest && rollState(x, uses) === 'review'), true);
+  const ua = t.closest('[data-unskipall]'); if (ua) return rollSetSkip(RF.entries.filter(x => x.roll === ua.dataset.unskipall && rollState(x, uses) === 'skip'), false);
+  const sa = t.closest('[data-selall]'); if (sa) { for (const x of RF.entries) if (x.roll === sa.dataset.selall && (RF.filter === 'all' || rollState(x, uses) === RF.filter)) RF.sel.add(x.key); return renderRolls(); }
+  const rh = t.closest('[data-roll]'); if (rh) { const r = rh.dataset.roll; RF.openRolls.has(r) ? RF.openRolls.delete(r) : RF.openRolls.add(r); return renderRolls(); }
+  const tile = t.closest('.rl-t'); if (tile) { const k = tile.dataset.k; RF.sel.has(k) ? RF.sel.delete(k) : RF.sel.add(k); tile.classList.toggle('sel', RF.sel.has(k)); return rollSelBar(); }
+}
+/* "Add here" on an item: the ticked roll photos become named photos on that item (read from High Res). A photo already on the item is skipped. */
+async function rollAddTo(sid, fid) {
+  const list = [...RF.sel].map(rollByKey).filter(Boolean).sort((a, b) => nameCmp(a.name, b.name)); if (!list.length) return;
+  const files = []; for (const x of list) { try { files.push(await x.hi.get()); } catch (e) { console.error(e); toast('Could not read ' + x.name); } }
+  RF.sel = new Set(); await addNamedFiles(files, sid, fid); if (RF.open) renderRolls();
+}
+function gotoItem(sid, fid) {
+  if (!S.insp.enabled.includes(sid)) return toast('That section is not in this record');
+  S.sec = sid; history.replaceState(null, '', '#/i/' + S.insp.id + '/' + sid); renderSide(); renderSection();
+  const el = document.querySelector(`#main [data-f="${CSS.escape(fid)}"]`) || document.getElementById('hd_' + fid); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('drop'); setTimeout(() => el.classList.remove('drop'), 1500); }
+}
+function rollUsesModal(x) {
+  if (!x) return; const ps = S.photos.filter(p => p.name && p.name.toLowerCase() === x.name.toLowerCase());
+  modal(`<h3>${esc(x.name)} — on ${ps.length} item${ps.length === 1 ? '' : 's'} <button class="btn sm" data-close>Done</button></h3>` + ps.map((p, k) => `<div class="card" style="padding:8px 10px;margin-bottom:6px"><div class="info"><div class="t" style="font-size:15px">${esc(photoLabel(p))}</div>${p.caption ? `<div class="m">${esc(p.caption)}</div>` : ''}</div><button class="btn sm" data-go="${k}">Go to item</button></div>`).join(''), (box, close) => { box.onclick = e => { const b = e.target.closest('[data-go]'); if (!b) return; const p = ps[+b.dataset.go]; close(); gotoItem(p.sec, p.field); }; });
+}
+async function rollView(x) {
+  if (!x) return; let url = ''; try { url = URL.createObjectURL(await (x.lo || x.hi).get()); } catch (e) { console.error(e); return toast('Could not read ' + x.name); }
+  const n = rollUses().get(x.name.toLowerCase()) || 0;
+  modal(`<h3>${esc(x.name)} <button class="btn sm" data-close>Done</button></h3><div class="pv"><img src="${url}" style="width:100%;height:auto;max-height:70vh;object-fit:contain"></div><div class="hint" style="margin-top:8px">${esc(x.path)} · on ${n} item${n === 1 ? '' : 's'}</div>`);
 }
 /* Remove the iPad (reference) photos from this record once the named photos are in. The app holds the only
    full-resolution copy of them unless they were exported, so the prompt says so and wants a typed count. */
